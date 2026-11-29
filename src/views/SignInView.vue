@@ -1,31 +1,34 @@
 <template>
   <div class="wrapper">
-    <div class="container-enter">
-      <div class="modal__block">
-        <form class="modal__form-login" novalidate @submit.prevent="onSubmit">
-          <h2 class="modal__title">Вход</h2>
-          <input id="loginEmail" v-model.trim="email" class="modal__input" type="email" name="email"
-            autocomplete="email" placeholder="Эл. почта" @input="clearError" />
-          <input id="loginPassword" v-model="password" class="modal__input" type="password" name="password"
-            autocomplete="current-password" placeholder="Пароль" @input="clearError" />
-          <p v-if="error" class="modal__error">{{ error }}</p>
-          <button class="modal__btn-enter _hover01" type="submit" :disabled="isSubmitting">
-            {{ isSubmitting ? 'Входим...' : 'Войти' }}
-          </button>
-          <p class="modal__reg-hint">
-            Не зарегистрированы?
-            <RouterLink to="/register" class="modal__reg-link">
-              Зарегистрируйтесь здесь
-            </RouterLink>
-          </p>
-        </form>
-      </div>
+    <div class="modal__block">
+      <form class="modal__form-login" novalidate @submit.prevent="onSubmit">
+        <h2 class="modal__title">Вход</h2>
+        <div class="modal__fields">
+          <input id="loginEmail" v-model.trim="email" class="modal__input"
+            :class="{ 'modal__input--error': emailError }" type="email" name="email" autocomplete="email"
+            placeholder="Эл. почта" @input="validate" />
+          <p v-if="emailError" class="modal__error">{{ emailError }}</p>
+          <input id="loginPassword" v-model="password" class="modal__input"
+            :class="{ 'modal__input--error': passwordError }" type="password" name="password"
+            autocomplete="current-password" placeholder="Пароль" @input="validate" />
+          <p v-if="passwordError" class="modal__error">{{ passwordError }}</p>
+        </div>
+        <button class="modal__btn-enter _hover01" type="submit" :disabled="isSubmitting || isFormInvalid">
+          {{ isSubmitting ? 'Входим...' : 'Войти' }}
+        </button>
+        <p class="modal__reg-hint">
+          Не зарегистрированы?
+          <RouterLink to="/register" class="modal__reg-link">
+            Зарегистрируйтесь здесь
+          </RouterLink>
+        </p>
+      </form>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { authApi } from '../services/auth';
 
@@ -33,16 +36,21 @@ const router = useRouter();
 
 const email = ref('');
 const password = ref('');
-const error = ref('');
+const emailError = ref('');
+const passwordError = ref('');
 const isSubmitting = ref(false);
 
-async function onSubmit() {
-  error.value = '';
+const isFormInvalid = computed(() => Boolean(emailError.value || passwordError.value));
 
-  if (!email.value || !password.value) {
-    error.value = 'Заполните почту и пароль';
-    return;
-  }
+function validate() {
+  emailError.value = !email.value || !/^\S+@\S+\.\S+$/.test(email.value)
+    ? 'Введите верные данные'
+    : '';
+  passwordError.value = !password.value ? 'Введите пароль' : '';
+}
+
+async function onSubmit() {
+  if (isFormInvalid.value) return;
 
   isSubmitting.value = true;
   try {
@@ -57,14 +65,10 @@ async function onSubmit() {
     }
     router.push('/');
   } catch (e) {
-    error.value = e.message || 'Не удалось войти. Попробуйте ещё раз';
+    emailError.value = e.message || 'Не удалось войти. Попробуйте ещё раз';
   } finally {
     isSubmitting.value = false;
   }
-}
-
-function clearError() {
-  if (error.value) error.value = '';
 }
 </script>
 
@@ -77,81 +81,86 @@ function clearError() {
   justify-content: center;
 }
 
-.container-enter {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 20px 16px;
+.modal__block {
+  width: 368px;
+  background-color: #FFFFFF;
+  border: 0.7px solid #D4DBE5;
+  border-radius: 10px;
+  padding: 50px 60px;
+  box-shadow: 0 4px 67px -12px rgba(0, 0, 0, 0.13);
 }
 
-.modal__block {
-  background-color: var(--color-bg-card);
-  max-width: 368px;
-  width: 100%;
-  padding: 50px 44px;
-  border-radius: 12px;
-  border: 0.7px solid var(--color-input-border);
+.modal__form-login {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .modal__title {
-  color: var(--color-text);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
-  margin-bottom: 20px;
+}
+
+.modal__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .modal__input {
   width: 100%;
-  padding: 14px;
-  margin-bottom: 7px;
-  background: var(--color-bg-main);
-  border: 0.7px solid var(--color-input-border);
+  height: 30px;
+  padding: 0 16px;
+  border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
-  font-size: 14px;
+  background: transparent;
   outline: none;
-  color: var(--color-text);
+  color: var(--color-text, #000);
+  font-size: 14px;
+  font-family: inherit;
 }
 
 .modal__input::placeholder {
-  color: var(--color-text-muted);
+  color: #94A6BE;
 }
 
 .modal__input:focus {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary, #565EEF);
+}
+
+.modal__input--error {
+  border-color: #FF6596;
 }
 
 .modal__error {
-  color: #FF6D00;
-  font-size: 13px;
-  margin: 7px 0 0;
+  color: #FF6596;
+  font-size: 12px;
+  text-align: center;
 }
 
 .modal__btn-enter {
   width: 100%;
-  height: 48px;
-  margin-top: 20px;
-  background: var(--color-primary);
-  border: none;
+  height: 30px;
   border-radius: 4px;
-  color: var(--color-white);
+  background-color: var(--color-primary, #565EEF);
+  color: #FFFFFF;
   font-size: 14px;
-  cursor: pointer;
 }
 
-.modal__btn-enter:hover {
-  background: var(--color-primary-hover);
+.modal__btn-enter:disabled {
+  background-color: #94A6BE;
+  cursor: not-allowed;
 }
 
 .modal__reg-hint {
-  margin-top: 20px;
-  font-size: 14px;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  color: #94A6BE;
   text-align: center;
 }
 
 .modal__reg-link {
-  color: var(--color-primary);
+  color: #565EEF;
   text-decoration: underline;
 }
 </style>

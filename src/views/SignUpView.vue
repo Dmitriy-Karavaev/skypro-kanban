@@ -1,31 +1,32 @@
 <template>
   <div class="wrapper">
-    <div class="container-enter">
-      <div class="modal__block">
-        <form class="modal__form-signup" novalidate @submit.prevent="onSubmit">
-          <h2 class="modal__title">Регистрация</h2>
-          <input id="regName" v-model.trim="name" class="modal__input" type="text" name="name" autocomplete="name"
-            placeholder="Имя" @input="clearError" />
-          <input id="regEmail" v-model.trim="email" class="modal__input" type="email" name="email" autocomplete="email"
-            placeholder="Эл. почта" @input="clearError" />
-          <input id="regPassword" v-model="password" class="modal__input" type="password" name="password"
-            autocomplete="new-password" placeholder="Пароль" @input="clearError" />
-          <p v-if="error" class="modal__error">{{ error }}</p>
-          <button class="modal__btn-enter _hover01" type="submit" :disabled="isSubmitting">
-            {{ isSubmitting ? 'Регистрируем...' : 'Зарегистрироваться' }}
-          </button>
-          <p class="modal__reg-hint">
-            Уже есть аккаунт?
-            <RouterLink to="/login" class="modal__reg-link">Войдите здесь</RouterLink>
-          </p>
-        </form>
-      </div>
+    <div class="modal__block">
+      <form class="modal__form-signup" novalidate @submit.prevent="onSubmit">
+        <h2 class="modal__title">Регистрация</h2>
+        <div class="modal__fields">
+          <input id="regName" v-model.trim="name" class="modal__input" :class="{ 'modal__input--error': nameError }"
+            type="text" name="name" autocomplete="name" placeholder="Имя" @input="validate" />
+          <input id="regEmail" v-model.trim="email" class="modal__input" :class="{ 'modal__input--error': emailError }"
+            type="email" name="email" autocomplete="email" placeholder="Эл. почта" @input="validate" />
+          <input id="regPassword" v-model="password" class="modal__input"
+            :class="{ 'modal__input--error': passwordError }" type="password" name="password"
+            autocomplete="new-password" placeholder="Пароль" @input="validate" />
+        </div>
+        <p v-if="formError" class="modal__error">{{ formError }}</p>
+        <button class="modal__btn-enter _hover01" type="submit" :disabled="isSubmitting || isFormInvalid">
+          {{ isSubmitting ? 'Регистрируем...' : 'Зарегистрироваться' }}
+        </button>
+        <p class="modal__reg-hint">
+          Уже есть аккаунт?
+          <RouterLink to="/login" class="modal__reg-link">Войдите здесь</RouterLink>
+        </p>
+      </form>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { authApi } from '../services/auth';
 
@@ -34,16 +35,25 @@ const router = useRouter();
 const name = ref('');
 const email = ref('');
 const password = ref('');
-const error = ref('');
+const nameError = ref('');
+const emailError = ref('');
+const passwordError = ref('');
+const formError = ref('');
 const isSubmitting = ref(false);
 
-async function onSubmit() {
-  error.value = '';
+const isFormInvalid = computed(() =>
+  Boolean(nameError.value || emailError.value || passwordError.value));
 
-  if (!name.value || !email.value || !password.value) {
-    error.value = 'Заполните все поля';
-    return;
-  }
+function validate() {
+  nameError.value = !name.value ? 'Введите имя' : '';
+  emailError.value = !email.value || !/^\S+@\S+\.\S+$/.test(email.value)
+    ? 'Введите верные данные'
+    : '';
+  passwordError.value = !password.value ? 'Введите пароль' : '';
+}
+
+async function onSubmit() {
+  if (isFormInvalid.value) return;
 
   isSubmitting.value = true;
   try {
@@ -59,14 +69,10 @@ async function onSubmit() {
     }
     router.push('/');
   } catch (e) {
-    error.value = e.message || 'Не удалось зарегистрироваться. Попробуйте ещё раз';
+    formError.value = e.message || 'Не удалось зарегистрироваться. Попробуйте ещё раз';
   } finally {
     isSubmitting.value = false;
   }
-}
-
-function clearError() {
-  if (error.value) error.value = '';
 }
 </script>
 
@@ -79,81 +85,88 @@ function clearError() {
   justify-content: center;
 }
 
-.container-enter {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 20px 16px;
+.modal__block {
+  width: 368px;
+  background-color: #FFFFFF;
+  border: 0.7px solid #D4DBE5;
+  border-radius: 10px;
+  padding: 50px 60px;
+  box-shadow: 0 4px 67px -12px rgba(0, 0, 0, 0.13);
 }
 
-.modal__block {
-  background-color: var(--color-bg-card);
-  max-width: 368px;
-  width: 100%;
-  padding: 50px 44px;
-  border-radius: 12px;
-  border: 0.7px solid var(--color-input-border);
+.modal__form-signup {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .modal__title {
-  color: var(--color-text);
+  color: var(--color-text, #000);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
-  margin-bottom: 20px;
+}
+
+.modal__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .modal__input {
   width: 100%;
-  padding: 14px;
-  margin-bottom: 7px;
-  background: var(--color-bg-main);
-  border: 0.7px solid var(--color-input-border);
+  height: 30px;
+  padding: 0 16px;
+  background: transparent;
+  border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
   font-size: 14px;
+  font-family: inherit;
   outline: none;
-  color: var(--color-text);
+  color: var(--color-text, #000);
 }
 
 .modal__input::placeholder {
-  color: var(--color-text-muted);
+  color: #94A6BE;
 }
 
 .modal__input:focus {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary, #565EEF);
+}
+
+.modal__input--error {
+  border-color: #FF6596;
 }
 
 .modal__error {
-  color: #FF6D00;
-  font-size: 13px;
-  margin: 7px 0 0;
+  color: #FF6596;
+  font-size: 12px;
+  text-align: center;
 }
 
 .modal__btn-enter {
   width: 100%;
-  height: 48px;
-  margin-top: 20px;
-  background: var(--color-primary);
+  height: 30px;
+  background: var(--color-primary, #565EEF);
   border: none;
   border-radius: 4px;
-  color: var(--color-white);
+  color: var(--color-white, #FFFFFF);
   font-size: 14px;
-  cursor: pointer;
 }
 
-.modal__btn-enter:hover {
-  background: var(--color-primary-hover);
+.modal__btn-enter:disabled {
+  background-color: #94A6BE;
+  cursor: not-allowed;
 }
 
 .modal__reg-hint {
-  margin-top: 20px;
-  font-size: 14px;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  color: #94A6BE;
   text-align: center;
 }
 
 .modal__reg-link {
-  color: var(--color-primary);
+  color: var(--color-primary, #565EEF);
   text-decoration: underline;
 }
 </style>

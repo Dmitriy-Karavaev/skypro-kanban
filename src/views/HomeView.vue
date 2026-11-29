@@ -1,6 +1,6 @@
 <template>
   <div class="wrapper">
-    <BaseHeader />
+    <BaseHeader @open-exit="onOpenExit" />
     <main class="main">
       <div class="container">
         <div class="main__block">
@@ -18,15 +18,28 @@
         </div>
       </div>
     </main>
+    <ExitModal v-if="isExitOpen" @close="isExitOpen = false" @confirm="onExitConfirm" />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import AppColumn from '@/components/AppColumn.vue';
 import BaseHeader from '@/components/BaseHeader.vue';
+import ExitModal from '@/components/ExitModal.vue';
 import { columnTitles } from '@/lib/data';
 import { store, fetchTasks } from '@/lib/store';
+
+const router = useRouter();
+const isExitOpen = ref(false);
+
+function onExitConfirm() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('userInfo');
+  isExitOpen.value = false;
+  router.push('/login');
+}
 
 onMounted(fetchTasks);
 
@@ -36,6 +49,11 @@ const columns = computed(() =>
     cards: store.cards.filter((card) => card.status === title),
   }))
 );
+
+function onOpenExit() {
+  console.log('[HomeView] событие дошло');
+  isExitOpen.value = true;
+}
 </script>
 
 <style scoped>

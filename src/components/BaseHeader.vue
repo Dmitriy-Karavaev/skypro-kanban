@@ -17,7 +17,7 @@
             <p class="pop-user-set__mail">{{ user.login }}</p>
             <div class="pop-user-set__theme">
               <p>Тёмная тема</p>
-              <input type="checkbox" class="checkbox" />
+              <input v-model="themeModel" type="checkbox" class="checkbox" />
             </div>
             <button type="button" @click="logout">Выйти</button>
           </div>
@@ -28,13 +28,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+
+const emit = defineEmits(['open-exit']);
 
 const isPopupOpen = ref(false);
 const popup = ref(null);
 const userLink = ref(null);
-const router = useRouter();
 
 const user = ref(JSON.parse(localStorage.getItem('userInfo') || 'null') || {});
 
@@ -56,13 +57,28 @@ function handleClickOutside(event) {
 
 function logout() {
   isPopupOpen.value = false;
-  router.push('/exit');
+  console.log('[BaseHeader] эмит отправлен');
+  emit('open-exit');
 }
+
+/* ---------- тёмная тема ---------- */
+
+const isDarkTheme = ref(localStorage.getItem('theme') === 'dark');
+
+document.documentElement.dataset.theme = isDarkTheme.value ? 'dark' : 'light';
+
+const themeModel = computed({
+  get: () => isDarkTheme.value,
+  set: (value) => {
+    isDarkTheme.value = value;
+    localStorage.setItem('theme', value ? 'dark' : 'light');
+    document.documentElement.dataset.theme = value ? 'dark' : 'light';
+  },
+});
 
 onMounted(() => document.addEventListener('click', handleClickOutside));
 onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside));
 </script>
-
 
 <style scoped>
 .container {
@@ -72,7 +88,6 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   padding: 0 30px;
 }
 
-/* ---------- шапка ---------- */
 .header {
   width: 100%;
   background: var(--color-bg-card);

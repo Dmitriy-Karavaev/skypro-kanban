@@ -32,3 +32,9 @@ body {
   font-family: 'Roboto', Arial, Helvetica, sans-serif;
   color: var(--color-text);
 }
+
+._hover01:hover:not(:disabled) {
+  background-color: #33399B;
+  /* болванка — сверить точный цвет с Figma */
+  transition: background-color 0.3s;
+}
