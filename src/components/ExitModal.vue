@@ -62,10 +62,10 @@ defineEmits(['close', 'confirm']);
   border: 0.7px solid var(--color-primary);
   border-radius: 4px;
   font-size: 14px;
-  font-weight: 500; 
+  font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.25s;
 }
 
 .modal__button--yes {
