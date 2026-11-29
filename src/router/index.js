@@ -21,12 +21,7 @@ const routes = [
         name: 'card',
         component: () => import('@/views/CardView.vue'),
       },
-      {
-        path: 'exit',
-        name: 'exit',
-        component: () => import('@/views/ExitView.vue'),
-      },
-    ],
+          ],
   },
   {
     path: '/login',
