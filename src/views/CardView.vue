@@ -1,74 +1,67 @@
 <template>
   <div class="modal-overlay" @click.self="close">
     <div v-if="card" class="pop-browse__block">
+      <!-- Шапка: название + пилюля категории -->
       <div class="pop-browse__top-block">
         <h3 v-if="!editing" class="pop-browse__ttl">
-          Задача №{{ route.params.id }}. {{ card.title }}
+          {{ card.title }}
         </h3>
         <input v-else id="card-title" name="title" v-model.trim="form.title" class="pop-browse__ttl-input" type="text"
           placeholder="Название задачи" />
-        <button class="pop-browse__close" aria-label="Закрыть" @click="close">
-          ✕
-        </button>
+        <span class="categories__theme" :class="topicClassOf(card.topic)">
+          <p>{{ card.topic }}</p>
+        </span>
       </div>
 
-      <div class="pop-browse__wrap">
-        <div class="pop-browse__form">
-          <div class="categories">
-            <p class="categories__p subttl">Категория</p>
-            <div class="categories__themes">
-              <button v-for="topic in topics" :key="topic" type="button" class="categories__theme"
-                :class="[topicClassOf(topic), { _active: editing && form.topic === topic }]" :disabled="!editing"
-                @click="form.topic = topic">
-                <p>{{ topic }}</p>
-              </button>
-            </div>
-          </div>
-
-          <div class="form-browse__block">
-            <p class="subttl">Описание задачи</p>
-            <div v-if="!editing" class="form-browse__area">
-              {{ description }}
-            </div>
-            <textarea v-else id="card-description" name="description" v-model="form.description"
-              class="form-browse__area" placeholder="Введите описание задачи..."></textarea>
-            <p v-if="editing && formError" class="form-error">{{ formError }}</p>
+      <!-- Блок «Статус» -->
+      <div class="status">
+        <p class="status__p subttl">Статус</p>
+        <div v-if="!editing" class="status__themes">
+          <div class="status__theme">
+            <p>{{ card.status }}</p>
           </div>
         </div>
+        <div v-else class="status__themes">
+          <button v-for="item in statuses" :key="item" type="button" class="status__theme status__theme-btn"
+            :class="{ _active: form.status === item }" @click="selectStatus(item)">
+            <p>{{ item }}</p>
+          </button>
+        </div>
+      </div>
 
-        <div class="pop-browse__btn-browse">
-          <div class="status">
-            <p class="status__p subttl">Статус</p>
-            <div v-if="!editing" class="status__themes">
-              <div class="status__theme">
-                <p>{{ card.status }}</p>
-              </div>
-            </div>
-            <div v-else class="status__themes">
-              <button v-for="item in store.statuses" :key="item" type="button" class="status__theme status__theme-btn"
-                :class="{ _active: form.status === item }" @click="selectStatus(item)">
-                <p>{{ item }}</p>
-              </button>
-            </div>
+      <!-- Описание + Даты -->
+      <div class="pop-browse__wrap">
+        <div class="pop-browse__form">
+          <p class="subttl">Описание задачи</p>
+          <div v-if="!editing" class="form-browse__area">
+            {{ description }}
           </div>
+          <textarea v-else id="card-description" name="description" v-model="form.description" class="form-browse__area"
+            placeholder="Введите описание задачи..."></textarea>
+          <p v-if="editing && formError" class="form-error">{{ formError }}</p>
+        </div>
 
-          <div class="status">
-            <p class="status__p subttl">Дата исполнения</p>
-            <div class="status__themes">
-              <div v-if="!editing" class="status__theme">
-                <p>{{ card.date }}</p>
-              </div>
-              <input v-else id="card-deadline" name="deadline" v-model="form.date" class="status__date-input"
-                type="date" />
+        <div class="pop-browse__dates">
+          <p class="subttl">Даты</p>
+          <div class="status__themes">
+            <div v-if="!editing" class="status__theme">
+              <p>{{ card.date }}</p>
             </div>
+            <input v-else id="card-deadline" name="deadline" v-model="form.date" class="status__date-input"
+              type="date" />
           </div>
+        </div>
+      </div>
 
+      <!-- Футер -->
+      <div class="pop-browse__footer">
+        <div class="pop-browse__footer-group">
           <template v-if="!editing">
             <button class="_btn-bg _hover01" type="button" :disabled="isSaving" @click="startEdit">
               Редактировать
             </button>
             <button class="_btn-bor _hover03" type="button" :disabled="isSaving" @click="removeCard">
-              Удалить
+              Удалить задачу
             </button>
           </template>
           <template v-else>
@@ -76,11 +69,17 @@
               {{ isSaving ? 'Сохраняем...' : 'Сохранить' }}
             </button>
             <button class="_btn-bor _hover03" type="button" :disabled="isSaving" @click="cancelEdit">
-              Отмена
+              Отменить
+            </button>
+            <button class="_btn-bor _hover03" type="button" :disabled="isSaving" @click="removeCard">
+              Удалить задачу
             </button>
           </template>
           <p v-if="serverError" class="form-error">{{ serverError }}</p>
         </div>
+        <button class="_btn-bg" type="button" @click="close">
+          Закрыть
+        </button>
       </div>
     </div>
 
@@ -89,17 +88,20 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, inject, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { store, updateCard, removeCard as removeCardApi } from '@/lib/store';
+import { columnTitles } from '@/lib/data';
+import { updateCard, removeCard as removeCardApi } from '@/lib/store';
 
 const route = useRoute();
 const router = useRouter();
 
-const topics = ['Web Design', 'Research', 'Copywriting'];
+const { tasks } = inject('tasksData');
+
+const statuses = [...columnTitles];
 
 const card = computed(() =>
-  store.cards.find((item) => String(item.id) === route.params.id)
+  tasks.value.find((item) => String(item.id) === route.params.id)
 );
 
 const editing = ref(false);
@@ -131,8 +133,6 @@ const description = computed(
   () => card.value?.description ?? 'Описание пока не заполнено'
 );
 
-// дата хранится как «дд.мм.гггг» (иногда с двузначным годом),
-// а input type=date понимает только «гггг-мм-дд»
 function toIsoDate(dmy) {
   if (!dmy) return '';
   const parts = dmy.split('.');
@@ -180,14 +180,14 @@ async function saveEdit() {
   isSaving.value = true;
   serverError.value = '';
   try {
-    // form.date в формате YYYY-MM-DD, в ISO его превратит updateCard
-    await updateCard(card.value.id, {
+    const newTasks = await updateCard(card.value.id, {
       title: form.title,
       description: form.description,
       topic: form.topic,
       status: form.status,
       date: form.date,
     });
+    if (newTasks) tasks.value = newTasks;
     editing.value = false;
   } catch (e) {
     serverError.value = e.message;
@@ -200,7 +200,8 @@ async function removeCard() {
   isSaving.value = true;
   serverError.value = '';
   try {
-    await removeCardApi(card.value.id);
+    const newTasks = await removeCardApi(card.value.id);
+    if (newTasks) tasks.value = newTasks;
     router.push('/');
   } catch (e) {
     serverError.value = e.message;
@@ -227,16 +228,18 @@ async function removeCard() {
   background-color: var(--color-bg-card);
   max-width: 630px;
   width: 100%;
-  padding: 40px 30px 38px;
+  padding: 40px 30px 48px;
   border-radius: 10px;
   border: 0.7px solid var(--color-input-border);
   position: relative;
 }
 
 .pop-browse__top-block {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   margin-bottom: 18px;
 }
 
@@ -244,96 +247,93 @@ async function removeCard() {
   color: var(--color-text);
   font-size: 20px;
   font-weight: 600;
-  line-height: 24px;
+  line-height: 1;
 }
 
 .pop-browse__ttl-input {
   color: var(--color-text);
   font-size: 20px;
   font-weight: 600;
-  line-height: 24px;
+  line-height: 1;
   border: none;
   outline: none;
   background: transparent;
   flex: 1;
-  margin-right: 16px;
+  min-width: 0;
 }
 
-.pop-browse__close {
+.status {
+  margin-bottom: 18px;
+}
+
+.status__p {
+  margin-bottom: 14px;
+}
+
+.status__themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.status__theme {
+  border-radius: 24px;
+  border: 0.7px solid var(--color-input-border);
   color: var(--color-text-muted);
-  background: none;
-  border: none;
-  outline: none;
-  font-size: 16px;
+  padding: 10px 14px;
+}
+
+.status__theme p {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 10px;
+  letter-spacing: -0.14px;
+  text-align: center;
+  color: #94A6BE;
+  white-space: nowrap;
+}
+
+.status__theme-btn {
+  border: 0.7px solid var(--color-input-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
   cursor: pointer;
 }
 
-.pop-browse__close:hover {
+.status__theme-btn._active {
+  background: #94A6BE;
+  border-color: #94A6BE;
+  color: var(--color-white);
+}
+
+.status__theme-btn._active p {
+  color: #FFFFFF;
+}
+
+.status__date-input {
+  border: 0.7px solid var(--color-input-border);
+  border-radius: 24px;
   color: var(--color-text);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--color-bg-card);
 }
 
 .pop-browse__wrap {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  gap: 21px;
+  margin-bottom: 18px;
 }
 
 .pop-browse__form {
-  max-width: 370px;
-  width: 100%;
-  display: block;
-  margin-bottom: 20px;
+  width: 370px;
 }
 
-.pop-browse__btn-browse {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  max-width: 230px;
-}
-
-.pop-browse__btn-browse button {
-  height: 30px;
-  margin-bottom: 10px;
-  padding: 0 14px;
-}
-
-.categories {
-  margin-bottom: 20px;
-}
-
-.categories__p {
-  margin-bottom: 14px;
-}
-
-.categories__themes {
-  display: flex;
-}
-
-.categories__theme {
-  display: inline-block;
-  height: 30px;
-  padding: 8px 20px;
-  border-radius: 24px;
-  border: none;
-  cursor: pointer;
-  margin-right: 7px;
-}
-
-.categories__theme p {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 14px;
-  white-space: nowrap;
-}
-
-.categories__theme:disabled {
-  cursor: default;
-}
-
-.categories__theme._active {
-  outline: 1px solid currentColor;
+.pop-browse__dates {
+  width: 179px;
 }
 
 .form-browse__block {
@@ -353,62 +353,31 @@ async function removeCard() {
   letter-spacing: -0.14px;
   margin-top: 14px;
   height: 200px;
+  color: var(--color-text);
+  outline: none;
+}
+
+textarea.form-browse__area {
+  resize: vertical;
 }
 
 .form-error {
   color: #FF6D00;
   font-size: 13px;
-  margin: 5px 0;
+  margin: 5px 0 0;
 }
 
-.status {
-  margin-bottom: 11px;
-}
-
-.status__p {
-  margin-bottom: 14px;
-}
-
-.status__themes {
+.pop-browse__footer {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.status__theme {
-  border-radius: 24px;
-  border: 0.7px solid var(--color-input-border);
-  color: var(--color-text-muted);
-  padding: 11px 14px 10px;
-  margin-bottom: 7px;
-}
-
-.status__theme p {
-  font-size: 14px;
-  line-height: 1;
-  letter-spacing: -0.14px;
-}
-
-.status__theme-btn {
-  border: 0.7px solid var(--color-input-border);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-family: inherit;
-  margin-right: 7px;
-  cursor: pointer;
-}
-
-.status__theme-btn._active {
-  border-color: currentColor;
-  color: var(--color-primary);
-}
-
-.status__date-input {
-  border: 0.7px solid var(--color-input-border);
-  border-radius: 24px;
-  color: var(--color-text);
-  padding: 5px 14px;
-  font-size: 14px;
-  background: var(--color-bg-card);
+.pop-browse__footer-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .subttl {
@@ -418,6 +387,21 @@ async function removeCard() {
   line-height: 1;
 }
 
+.categories__theme {
+  display: inline-block;
+  height: 30px;
+  padding: 8px 20px;
+  border-radius: 24px;
+  opacity: 0.4;
+}
+
+.categories__theme p {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 14.21px;
+  white-space: nowrap;
+}
+
 ._btn-bg {
   border-radius: 4px;
   background: var(--color-primary);
@@ -425,11 +409,19 @@ async function removeCard() {
   outline: none;
   color: var(--color-white);
   font-size: 14px;
+  font-weight: 500;
+  line-height: 10px;
+  padding: 10px 14px;
   cursor: pointer;
 }
 
 ._btn-bg:hover {
   background: var(--color-primary-hover);
+}
+
+._btn-bg:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 ._btn-bor {
@@ -439,12 +431,20 @@ async function removeCard() {
   background: transparent;
   color: var(--color-primary);
   font-size: 14px;
+  font-weight: 500;
+  line-height: 10px;
+  padding: 10px 14px;
   cursor: pointer;
 }
 
 ._btn-bor:hover {
   background: var(--color-primary-hover);
   color: var(--color-white);
+}
+
+._btn-bor:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .not-found {
@@ -472,6 +472,12 @@ async function removeCard() {
 @media screen and (max-width: 800px) {
   .pop-browse__wrap {
     display: block;
+  }
+
+  .pop-browse__form,
+  .pop-browse__dates {
+    max-width: 370px;
+    margin-bottom: 18px;
   }
 }
 </style>

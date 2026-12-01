@@ -1,9 +1,6 @@
 <template>
   <div class="loader">
-    <span
-      class="loader__spinner"
-      :style="{ width: width + 'px', height: height + 'px' }"
-    ></span>
+    <span class="loader__spinner" :style="{ width: width + 'px', height: height + 'px' }"></span>
     <p class="loader__text">Данные загружаются</p>
   </div>
 </template>
@@ -34,17 +31,27 @@ defineProps({
 }
 
 .loader__text {
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 600;
   animation: loader-pulse 1.5s ease-in-out infinite;
 }
 
 @keyframes loader-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes loader-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
 }
 </style>

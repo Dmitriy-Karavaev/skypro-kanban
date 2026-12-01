@@ -28,11 +28,13 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { authApi } from '../services/auth';
 
 const router = useRouter();
+
+const { setUser } = inject('auth');
 
 const email = ref('');
 const password = ref('');
@@ -58,12 +60,11 @@ async function onSubmit() {
       login: email.value,
       password: password.value,
     });
-    const token = data.user?.token || data.token;
-    if (token) localStorage.setItem('token', token);
-    if (data.user) {
-      localStorage.setItem('userInfo', JSON.stringify(data.user));
+
+    if (data?.user) {
+      setUser(data.user);
+      router.push('/');
     }
-    router.push('/');
   } catch (e) {
     emailError.value = e.message || 'Не удалось войти. Попробуйте ещё раз';
   } finally {
@@ -100,18 +101,20 @@ async function onSubmit() {
   font-size: 20px;
   font-weight: 700;
   text-align: center;
+  line-height: 150%;
+  letter-spacing: -0.03em;
 }
 
 .modal__fields {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
 }
 
 .modal__input {
   width: 100%;
   height: 30px;
-  padding: 0 16px;
+  padding: 8px 10px;
   border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
   background: transparent;
@@ -130,11 +133,11 @@ async function onSubmit() {
 }
 
 .modal__input--error {
-  border-color: #FF6596;
+  border-color: #F84D4D;
 }
 
 .modal__error {
-  color: #FF6596;
+  color: #F84D4D;
   font-size: 12px;
   text-align: center;
 }
@@ -142,6 +145,8 @@ async function onSubmit() {
 .modal__btn-enter {
   width: 100%;
   height: 30px;
+  padding: 8px 10px;
+  border: none;
   border-radius: 4px;
   background-color: var(--color-primary, #565EEF);
   color: #FFFFFF;

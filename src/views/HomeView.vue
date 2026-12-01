@@ -4,56 +4,78 @@
     <main class="main">
       <div class="container">
         <div class="main__block">
-          <p v-if="store.isLoading" class="main__message">Загружаем задачи...</p>
-          <p v-else-if="store.error" class="main__error">
-            {{ store.error }}
-            <button type="button" class="main__retry" @click="fetchTasks">
+          <p v-if="error" class="main__error">
+            {{ error }}
+            <button type="button" class="main__retry" @click="loadTasks">
               Попробовать ещё раз
             </button>
           </p>
           <div v-else class="main__content">
-            <AppColumn v-for="column in columns" :key="column.title" :title="column.title" :cards="column.cards" />
+            <AppColumn v-for="column in columns" :key="column.id" :title="column.title" :cards="column.cards"
+              :loading="loading" />
           </div>
           <RouterView />
         </div>
       </div>
     </main>
-    <ExitModal v-if="isExitOpen" @close="isExitOpen = false" @confirm="onExitConfirm" />
+    <ExitModal v-if="isExitOpen" @confirm="onExitConfirm" @close="isExitOpen = false" />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, inject, onMounted, provide, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppColumn from '@/components/AppColumn.vue';
 import BaseHeader from '@/components/BaseHeader.vue';
 import ExitModal from '@/components/ExitModal.vue';
 import { columnTitles } from '@/lib/data';
-import { store, fetchTasks } from '@/lib/store';
+import { fetchTasks } from '@/lib/store';
 
 const router = useRouter();
 const isExitOpen = ref(false);
 
-function onExitConfirm() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('userInfo');
-  isExitOpen.value = false;
-  router.push('/login');
-}
+const { removeUser } = inject('auth');
 
-onMounted(fetchTasks);
+const loading = ref(false);
+const tasks = ref([]);
+const error = ref('');
+
+provide('tasksData', { tasks, loading, error });
 
 const columns = computed(() =>
   columnTitles.map((title) => ({
     title,
-    cards: store.cards.filter((card) => card.status === title),
+    cards: tasks.value.filter((card) => card.status === title),
   }))
 );
 
+async function loadTasks() {
+  try {
+    loading.value = true;
+    const [data] = await Promise.all([
+      fetchTasks(),
+      new Promise((resolve) => setTimeout(resolve, 400)),
+    ]);
+    if (data) tasks.value = data;
+  } catch (err) {
+    error.value = err;
+  } finally {
+    loading.value = false;
+  }
+}
+
+onMounted(loadTasks);
+
+function onExitConfirm() {
+  removeUser();
+  isExitOpen.value = false;
+  router.push('/login');
+}
+
 function onOpenExit() {
-  console.log('[HomeView] событие дошло');
   isExitOpen.value = true;
 }
+
 </script>
 
 <style scoped>
@@ -79,11 +101,7 @@ function onOpenExit() {
 
 .main__content {
   display: flex;
-}
-
-.main__message {
-  color: var(--color-text-muted);
-  font-size: 16px;
+  gap: 30px;
 }
 
 .main__error {
