@@ -26,11 +26,13 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { authApi } from '../services/auth';
 
 const router = useRouter();
+
+const { setUser } = inject('auth');
 
 const name = ref('');
 const email = ref('');
@@ -62,12 +64,11 @@ async function onSubmit() {
       name: name.value,
       password: password.value,
     });
-    const token = data.user?.token || data.token;
-    if (token) localStorage.setItem('token', token);
-    if (data.user) {
-      localStorage.setItem('userInfo', JSON.stringify(data.user));
+
+    if (data?.user) {
+      setUser(data.user);
+      router.push('/');
     }
-    router.push('/');
   } catch (e) {
     formError.value = e.message || 'Не удалось зарегистрироваться. Попробуйте ещё раз';
   } finally {

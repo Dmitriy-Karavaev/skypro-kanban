@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AppLayout from '@/layout/AppLayout.vue'
 import HomeView from '@/views/HomeView.vue'
 import SignInView from '@/views/SignInView.vue'
 import SignUpView from '@/views/SignUpView.vue'
@@ -6,32 +7,38 @@ import SignUpView from '@/views/SignUpView.vue'
 const routes = [
   {
     path: '/',
-    name: 'home',
-    component: HomeView,
-    meta: { requiresAuth: true },
+    component: AppLayout,
     children: [
-      // add выше :id — иначе «add» съестся как id
       {
-        path: 'card/add',
-        name: 'card-add',
-        component: () => import('@/views/NewCardView.vue'),
+        path: '',
+        name: 'home',
+        component: HomeView,
+        meta: { requiresAuth: true },
+        children: [
+          // add выше :id — иначе «add» съестся как id
+          {
+            path: 'card/add',
+            name: 'card-add',
+            component: () => import('@/views/NewCardView.vue'),
+          },
+          {
+            path: 'card/:id',
+            name: 'card',
+            component: () => import('@/views/CardView.vue'),
+          },
+        ],
       },
       {
-        path: 'card/:id',
-        name: 'card',
-        component: () => import('@/views/CardView.vue'),
+        path: 'login',
+        name: 'login',
+        component: SignInView,
       },
-          ],
-  },
-  {
-    path: '/login',
-    name: 'login',
-    component: SignInView,
-  },
-  {
-    path: '/register',
-    name: 'register',
-    component: SignUpView,
+      {
+        path: 'register',
+        name: 'register',
+        component: SignUpView,
+      },
+    ],
   },
   {
     path: '/:pathMatch(.*)*',

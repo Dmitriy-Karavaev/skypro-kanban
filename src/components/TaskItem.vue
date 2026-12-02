@@ -58,8 +58,14 @@ const topicClass = computed(() => {
 </script>
 
 <style scoped>
+.cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .cards__item {
-  padding: 5px;
   animation-name: card-animation;
   animation-duration: 500ms;
   animation-timing-function: linear;
@@ -68,13 +74,21 @@ const topicClass = computed(() => {
 .cards__card {
   width: 220px;
   height: 130px;
-  padding: 15px 13px 19px;
+  padding: 13px 13px 19px;
   border-radius: 10px;
   background: var(--color-bg-card);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   cursor: pointer;
+}
+
+@media screen and (max-width: 1200px) {
+  .cards {
+    display: flex;
+    overflow-x: auto;
+    gap: 19px;
+  }
 }
 
 @keyframes card-animation {
@@ -91,8 +105,8 @@ const topicClass = computed(() => {
 
 .card__group {
   width: 100%;
-  height: 20px;
-  margin-bottom: 12px;
+  height: 24px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -100,7 +114,7 @@ const topicClass = computed(() => {
 
 .card__theme {
   height: 20px;
-  padding: 5px 14px;
+  padding: 5px 14px 4px;
   border-radius: 18px;
 }
 
@@ -130,12 +144,15 @@ const topicClass = computed(() => {
   margin-bottom: 10px;
   font-size: 14px;
   font-weight: 500;
-  line-height: 18px;
+  line-height: 100%;
   color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .card__content {
-  height: 64px;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -145,10 +162,10 @@ const topicClass = computed(() => {
 .card__date {
   display: flex;
   align-items: center;
+  gap: 6px;
 }
 
 .card__date p {
-  margin-left: 6px;
   font-size: 10px;
   line-height: 13px;
   letter-spacing: 0.2px;

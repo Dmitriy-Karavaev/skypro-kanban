@@ -2,10 +2,13 @@
   <div class="modal-overlay" @click.self="close">
     <div class="pop-new-card__block">
       <div class="pop-new-card__content">
-        <h3 class="pop-new-card__ttl">Создание задачи</h3>
-        <button class="pop-new-card__close" aria-label="Закрыть" @click="close">
-          ✕
-        </button>
+        <div class="pop-new-card__header">
+          <h3 class="pop-new-card__ttl">Создание задачи</h3>
+
+          <button class="pop-new-card__close" aria-label="Закрыть" @click="close">
+            ✕
+          </button>
+        </div>
 
         <div class="pop-new-card__wrap">
           <form class="pop-new-card__form form-new" @submit.prevent="onCreate">
@@ -45,21 +48,25 @@
           </div>
         </div>
 
-        <button class="form-new__create _btn-bg" type="submit" :disabled="isSubmitting" @click="onCreate">
-          {{ isSubmitting ? 'Отправляем...' : 'Создать задачу' }}
-        </button>
-        <p v-if="serverError" class="form-error">{{ serverError }}</p>
+        <div class="form-new__footer">
+          <button class="form-new__create _btn-bg" type="submit" :disabled="isSubmitting" @click="onCreate">
+            {{ isSubmitting ? 'Отправляем...' : 'Создать задачу' }}
+          </button>
+          <p v-if="serverError" class="form-error">{{ serverError }}</p>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { inject, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { addCard } from '@/lib/store';
 
 const router = useRouter();
+
+const { tasks } = inject('tasksData');
 
 const topics = [
   { name: 'Web Design', className: '_orange' },
@@ -102,14 +109,13 @@ async function onCreate() {
 
   isSubmitting.value = true;
   try {
-    // дату отдаём как есть — '2026-11-28',
-    // в ISO её превратит addCard в store.js
-    await addCard({
+    const newTasks = await addCard({
       title: title.value,
       description: description.value,
       topic: selectedTopic.value,
       date: deadline.value,
     });
+    if (newTasks) tasks.value = newTasks;
     router.push('/');
   } catch (e) {
     serverError.value = e.message;
@@ -134,12 +140,21 @@ async function onCreate() {
 
 .pop-new-card__block {
   background-color: var(--color-bg-card);
-  max-width: 793px;
+  max-width: 630px;
   width: 100%;
-  padding: 40px 30px 38px;
+  padding: 40px 30px 48px;
   border-radius: 10px;
   border: 0.7px solid var(--color-input-border);
   position: relative;
+}
+
+.pop-new-card__header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
 }
 
 .pop-new-card__ttl {
@@ -151,9 +166,6 @@ async function onCreate() {
 }
 
 .pop-new-card__close {
-  position: absolute;
-  top: 20px;
-  right: 30px;
   color: var(--color-text-muted);
   font-size: 20px;
   background: none;
@@ -169,14 +181,13 @@ async function onCreate() {
 .pop-new-card__wrap {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 12px;
+  gap: 21px;
+  margin-bottom: 20px;
 }
 
 .pop-new-card__form {
-  max-width: 370px;
-  width: 100%;
-  margin-bottom: 20px;
+  width: 370px;
+  margin-bottom: 0;
 }
 
 .form-new__block {
@@ -224,8 +235,17 @@ async function onCreate() {
 }
 
 .pop-new-card__calendar {
-  max-width: 370px;
-  width: 100%;
+  width: 370px;
+}
+
+.form-new__input[type="date"] {
+  color: var(--color-text);
+  font-family: inherit;
+}
+
+.form-new__input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
 }
 
 .calendar__ttl {
@@ -238,8 +258,7 @@ async function onCreate() {
 }
 
 .categories {
-  padding: 12px 0;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .categories__p {
@@ -248,6 +267,7 @@ async function onCreate() {
 
 .categories__themes {
   display: flex;
+  gap: 7px;
 }
 
 .categories__theme {
@@ -296,9 +316,21 @@ async function onCreate() {
   cursor: default;
 }
 
+.form-new__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .form-new__create {
-  height: 48px;
-  width: 100%;
+  height: auto;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 10px;
+  text-align: center;
+  color: #FFFFFF;
 }
 
 ._orange {

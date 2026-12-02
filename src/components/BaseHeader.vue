@@ -57,7 +57,6 @@ function handleClickOutside(event) {
 
 function logout() {
   isPopupOpen.value = false;
-  console.log('[BaseHeader] эмит отправлен');
   emit('open-exit');
 }
 
@@ -109,6 +108,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 .header__nav {
   display: flex;
   align-items: center;
+  gap: 20px;
   position: relative;
 }
 
@@ -119,6 +119,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   text-align: center;
   width: 178px;
   height: 30px;
+  padding: 10px 14px;
   margin-right: 20px;
   border: none;
   border-radius: 4px;
@@ -137,6 +138,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 .header__user {
   display: flex;
   align-items: center;
+  gap: 10px;
   height: 20px;
   font-size: 14px;
   line-height: 20px;
@@ -148,7 +150,6 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   content: '';
   width: 6px;
   height: 6px;
-  margin: -6px 0 0 5px;
   border-left: 1.9px solid var(--color-primary);
   border-bottom: 1.9px solid var(--color-primary);
   transform: rotate(-45deg);
@@ -232,5 +233,17 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   border-radius: 4px;
   color: var(--color-primary);
   cursor: pointer;
+}
+
+@media screen and (max-width: 660px) {
+  .header__block {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .header__nav {
+    margin-left: auto;
+    gap: 10px;
+  }
 }
 </style>
