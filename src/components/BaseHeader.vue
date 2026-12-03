@@ -28,9 +28,10 @@
 </template>
 
 <script setup>
-import { useDark } from '@vueuse/core'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+
+import { applyTheme } from '@/lib/theme'
 
 import logoLight from '@/assets/logo.png'
 import logoDark from '@/assets/logo_dark.png'
@@ -43,7 +44,12 @@ const userLink = ref(null)
 
 const user = ref(JSON.parse(localStorage.getItem('userInfo') || 'null') || {})
 
-const isDark = useDark()
+const isDark = ref(localStorage.getItem('theme') === 'dark')
+
+watch(isDark, (value) => {
+  localStorage.setItem('theme', value ? 'dark' : 'light')
+  applyTheme(value)
+})
 
 function togglePopup() {
   isPopupOpen.value = !isPopupOpen.value

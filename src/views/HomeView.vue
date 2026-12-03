@@ -11,13 +11,8 @@
             </button>
           </p>
           <div v-else class="main__content">
-            <AppColumn
-              v-for="column in columns"
-              :key="column.id"
-              :title="column.title"
-              :cards="column.cards"
-              :loading="loading"
-            />
+            <AppColumn v-for="column in columns" :key="column.id" :title="column.title" :cards="column.cards"
+              :loading="loading" />
           </div>
           <RouterView />
         </div>
@@ -63,7 +58,8 @@ async function loadTasks() {
     ])
     if (data) tasks.value = data
   } catch (err) {
-    error.value = err
+    console.error('Ошибка загрузки задач:', err)
+    error.value = 'Не удалось загрузить задачи. Проверьте подключение к интернету и попробуйте ещё раз'
   } finally {
     loading.value = false
   }

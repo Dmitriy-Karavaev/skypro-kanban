@@ -15,6 +15,7 @@
             placeholder="Имя"
             @input="validate"
           />
+          <p v-if="nameError" class="modal__error">{{ nameError }}</p>
           <input
             id="regEmail"
             v-model.trim="email"
@@ -26,6 +27,7 @@
             placeholder="Эл. почта"
             @input="validate"
           />
+          <p v-if="emailError" class="modal__error">{{ emailError }}</p>
           <input
             id="regPassword"
             v-model="password"
@@ -37,6 +39,7 @@
             placeholder="Пароль"
             @input="validate"
           />
+          <p v-if="passwordError" class="modal__error">{{ passwordError }}</p>
         </div>
         <p v-if="formError" class="modal__error">{{ formError }}</p>
         <button
@@ -78,6 +81,7 @@ const isFormInvalid = computed(() =>
 )
 
 function validate() {
+  formError.value = ''
   nameError.value = !name.value ? 'Введите имя' : ''
   emailError.value =
     !email.value || !/^\S+@\S+\.\S+$/.test(email.value) ? 'Введите верные данные' : ''
@@ -85,6 +89,7 @@ function validate() {
 }
 
 async function onSubmit() {
+  validate()
   if (isFormInvalid.value) return
 
   isSubmitting.value = true
@@ -98,8 +103,11 @@ async function onSubmit() {
     if (data?.user) {
       setUser(data.user)
       router.push('/')
+    } else {
+      formError.value = 'Не удалось зарегистрироваться. Попробуйте ещё раз'
     }
   } catch (e) {
+    console.error('Ошибка регистрации:', e)
     formError.value = e.message || 'Не удалось зарегистрироваться. Попробуйте ещё раз'
   } finally {
     isSubmitting.value = false

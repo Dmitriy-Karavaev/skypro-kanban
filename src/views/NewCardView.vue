@@ -12,26 +12,14 @@
           <form class="pop-new-card__form form-new" @submit.prevent="onCreate">
             <div class="form-new__block">
               <label for="formTitle" class="subttl">Название задачи</label>
-              <input
-                id="formTitle"
-                name="title"
-                v-model.trim="title"
-                class="form-new__input"
-                type="text"
-                placeholder="Введите название задачи..."
-                @input="clearError"
-              />
+              <input id="formTitle" name="title" v-model.trim="title" class="form-new__input" type="text"
+                placeholder="Введите название задачи..." @input="clearError" />
               <p v-if="error" class="form-error">{{ error }}</p>
             </div>
             <div class="form-new__block">
               <label for="textArea" class="subttl">Описание задачи</label>
-              <textarea
-                id="textArea"
-                name="description"
-                v-model.trim="description"
-                class="form-new__area"
-                placeholder="Введите описание задачи..."
-              ></textarea>
+              <textarea id="textArea" name="description" v-model.trim="description" class="form-new__area"
+                placeholder="Введите описание задачи..."></textarea>
             </div>
           </form>
 
@@ -39,14 +27,8 @@
             <p class="calendar__ttl subttl">Даты</p>
             <div class="calendar__block">
               <label for="dateInput" class="subttl">Срок исполнения</label>
-              <input
-                id="dateInput"
-                name="deadline"
-                v-model="deadline"
-                class="form-new__input"
-                type="date"
-                @input="clearDateError"
-              />
+              <input id="dateInput" name="deadline" v-model="deadline" class="form-new__input" type="date"
+                @input="clearDateError" />
               <p v-if="dateError" class="form-error">{{ dateError }}</p>
             </div>
           </div>
@@ -55,28 +37,18 @@
         <div class="pop-new-card__categories categories">
           <p class="categories__p subttl">Категория</p>
           <div class="categories__themes">
-            <div
-              v-for="topic in topics"
-              :key="topic.name"
-              class="categories__theme"
+            <div v-for="topic in topics" :key="topic.name" class="categories__theme"
               :class="[topic.className, { '_active-category': topic.name === selectedTopic }]"
-              @click="selectedTopic = topic.name"
-            >
+              @click="selectedTopic = topic.name">
               <p :class="topic.className">{{ topic.name }}</p>
             </div>
           </div>
         </div>
-
+        <p v-if="serverError" class="form-error">{{ serverError }}</p>
         <div class="form-new__footer">
-          <button
-            class="form-new__create _btn-bg"
-            type="submit"
-            :disabled="isSubmitting"
-            @click="onCreate"
-          >
+          <button class="form-new__create _btn-bg" type="submit" :disabled="isSubmitting">
             {{ isSubmitting ? 'Отправляем...' : 'Создать задачу' }}
           </button>
-          <p v-if="serverError" class="form-error">{{ serverError }}</p>
         </div>
       </div>
     </div>
@@ -126,7 +98,7 @@ async function onCreate() {
   dateError.value = ''
   serverError.value = ''
 
-  if (!title.value) error.value = 'Введите название задачи'
+  if (!title.value.trim()) error.value = 'Введите название задачи'
   if (!deadline.value) dateError.value = 'Выберите срок исполнения'
 
   if (error.value || dateError.value) return
@@ -134,7 +106,7 @@ async function onCreate() {
   isSubmitting.value = true
   try {
     const newTasks = await addCard({
-      title: title.value,
+      title: title.value.trim(),
       description: description.value,
       topic: selectedTopic.value,
       date: deadline.value,
@@ -142,7 +114,8 @@ async function onCreate() {
     if (newTasks) tasks.value = newTasks
     router.push('/')
   } catch (e) {
-    serverError.value = e.message
+    console.error('Ошибка создания задачи:', e)
+    serverError.value = 'Не удалось создать задачу. Проверьте подключение к интернету и попробуйте ещё раз'
   } finally {
     isSubmitting.value = false
   }

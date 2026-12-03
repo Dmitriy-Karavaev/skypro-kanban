@@ -66,5 +66,12 @@ export const darkTheme = {
   'color-primary-fade': 'rgba(86, 94, 239, 0.35)',
   'shadow-popup': '0px 10px 39px rgba(0, 0, 0, 0.5)',
   'shadow-block': '0px 4px 22px rgba(0, 0, 0, 0.4)',
-  // плашки тем можно оставить светлыми — на тёмных карточках они читаются
+}
+
+export function applyTheme(isDark) {
+  const palette = isDark ? darkTheme : theme
+  const root = document.documentElement
+  for (const [name, value] of Object.entries(palette)) {
+    root.style.setProperty(`--${name}`, value)
+  }
 }

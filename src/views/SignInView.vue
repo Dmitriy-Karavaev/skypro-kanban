@@ -4,36 +4,17 @@
       <form class="modal__form-login" novalidate @submit.prevent="onSubmit">
         <h2 class="modal__title">Вход</h2>
         <div class="modal__fields">
-          <input
-            id="loginEmail"
-            v-model.trim="email"
-            class="modal__input"
-            :class="{ 'modal__input--error': emailError }"
-            type="email"
-            name="email"
-            autocomplete="email"
-            placeholder="Эл. почта"
-            @input="validate"
-          />
+          <input id="loginEmail" v-model.trim="email" class="modal__input"
+            :class="{ 'modal__input--error': emailError }" type="email" name="email" autocomplete="email"
+            placeholder="Эл. почта" @input="validate" />
           <p v-if="emailError" class="modal__error">{{ emailError }}</p>
-          <input
-            id="loginPassword"
-            v-model="password"
-            class="modal__input"
-            :class="{ 'modal__input--error': passwordError }"
-            type="password"
-            name="password"
-            autocomplete="current-password"
-            placeholder="Пароль"
-            @input="validate"
-          />
+          <input id="loginPassword" v-model="password" class="modal__input"
+            :class="{ 'modal__input--error': passwordError }" type="password" name="password"
+            autocomplete="current-password" placeholder="Пароль" @input="validate" />
           <p v-if="passwordError" class="modal__error">{{ passwordError }}</p>
         </div>
-        <button
-          class="modal__btn-enter _hover01"
-          type="submit"
-          :disabled="isSubmitting || isFormInvalid"
-        >
+        <p v-if="serverError" class="modal__error">{{ serverError }}</p>
+        <button class="modal__btn-enter _hover01" type="submit" :disabled="isSubmitting || isFormInvalid">
           {{ isSubmitting ? 'Входим...' : 'Войти' }}
         </button>
         <p class="modal__reg-hint">
@@ -58,9 +39,12 @@ const email = ref('')
 const password = ref('')
 const emailError = ref('')
 const passwordError = ref('')
+const serverError = ref('')
 const isSubmitting = ref(false)
 
-const isFormInvalid = computed(() => Boolean(emailError.value || passwordError.value))
+const isFormInvalid = computed(() =>
+  Boolean(emailError.value || passwordError.value),
+)
 
 function validate() {
   emailError.value =
@@ -69,6 +53,8 @@ function validate() {
 }
 
 async function onSubmit() {
+  validate()
+  serverError.value = ''
   if (isFormInvalid.value) return
 
   isSubmitting.value = true
@@ -81,14 +67,18 @@ async function onSubmit() {
     if (data?.user) {
       setUser(data.user)
       router.push('/')
+    } else {
+      serverError.value = 'Не удалось войти. Попробуйте ещё раз'
     }
   } catch (e) {
-    emailError.value = e.message || 'Не удалось войти. Попробуйте ещё раз'
+    console.error('Ошибка входа:', e)
+    serverError.value = e.message || 'Не удалось войти. Попробуйте ещё раз'
   } finally {
     isSubmitting.value = false
   }
 }
 </script>
+
 
 <style scoped>
 .wrapper {
