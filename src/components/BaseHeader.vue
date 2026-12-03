@@ -3,7 +3,7 @@
     <div class="container">
       <div class="header__block">
         <RouterLink to="/" class="header__logo">
-          <img src="@/assets/logo.png" alt="Skypro" />
+          <img :src="isDark ? logoDark : logoLight" alt="Skypro" />
         </RouterLink>
         <nav class="header__nav">
           <RouterLink to="/card/add" class="header__btn-main-new">
@@ -17,7 +17,7 @@
             <p class="pop-user-set__mail">{{ user.login }}</p>
             <div class="pop-user-set__theme">
               <p>Тёмная тема</p>
-              <input v-model="themeModel" type="checkbox" class="checkbox" />
+              <input v-model="isDark" type="checkbox" class="checkbox" />
             </div>
             <button type="button" @click="logout">Выйти</button>
           </div>
@@ -28,8 +28,12 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useDark } from '@vueuse/core'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+
+import logoLight from '@/assets/logo.png'
+import logoDark from '@/assets/logo_dark.png'
 
 const emit = defineEmits(['open-exit'])
 
@@ -38,6 +42,8 @@ const popup = ref(null)
 const userLink = ref(null)
 
 const user = ref(JSON.parse(localStorage.getItem('userInfo') || 'null') || {})
+
+const isDark = useDark()
 
 function togglePopup() {
   isPopupOpen.value = !isPopupOpen.value
@@ -59,21 +65,6 @@ function logout() {
   isPopupOpen.value = false
   emit('open-exit')
 }
-
-/* ---------- тёмная тема ---------- */
-
-const isDarkTheme = ref(localStorage.getItem('theme') === 'dark')
-
-document.documentElement.dataset.theme = isDarkTheme.value ? 'dark' : 'light'
-
-const themeModel = computed({
-  get: () => isDarkTheme.value,
-  set: (value) => {
-    isDarkTheme.value = value
-    localStorage.setItem('theme', value ? 'dark' : 'light')
-    document.documentElement.dataset.theme = value ? 'dark' : 'light'
-  },
-})
 
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))

@@ -49,3 +49,22 @@ export const topicColors = {
     color: 'var(--topic-purple-text)',
   },
 }
+
+export const darkTheme = {
+  'color-bg': '#151515',
+  'color-bg-header': '#1E1E1E',
+  'color-bg-column': '#202020',
+  'color-bg-card': '#2A2A2A',
+  'color-text': '#F1F1F1',
+  'color-text-muted': '#7A8A9E',
+  'color-primary': '#565EEF',
+  'color-primary-hover': '#33399B',
+  'color-danger': '#EA4949',
+  'color-white': '#FFFFFF',
+  'color-border-light': '#3A3A3A',
+  'color-overlay': 'rgba(0, 0, 0, 0.6)',
+  'color-primary-fade': 'rgba(86, 94, 239, 0.35)',
+  'shadow-popup': '0px 10px 39px rgba(0, 0, 0, 0.5)',
+  'shadow-block': '0px 4px 22px rgba(0, 0, 0, 0.4)',
+  // плашки тем можно оставить светлыми — на тёмных карточках они читаются
+}
