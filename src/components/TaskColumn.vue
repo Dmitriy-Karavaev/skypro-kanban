@@ -2,19 +2,24 @@
   <section class="column">
     <h2 class="column__title">{{ title }}</h2>
     <div class="column__cards">
-      <Task v-for="task in tasks" :key="task.id" :task="task" @open-task="$emit('open-task', $event)" />
+      <Task
+        v-for="task in tasks"
+        :key="task.id"
+        :task="task"
+        @open-task="$emit('open-task', $event)"
+      />
     </div>
   </section>
 </template>
 
 <script setup>
-import Task from './TaskItem.vue';
+import Task from './TaskItem.vue'
 
 defineProps({
   title: { type: String, required: true },
   tasks: { type: Array, default: () => [] },
-});
-defineEmits(['open-task']);
+})
+defineEmits(['open-task'])
 </script>
 
 <style scoped>

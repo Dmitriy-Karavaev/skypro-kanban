@@ -28,19 +28,19 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
-const emit = defineEmits(['open-exit']);
+const emit = defineEmits(['open-exit'])
 
-const isPopupOpen = ref(false);
-const popup = ref(null);
-const userLink = ref(null);
+const isPopupOpen = ref(false)
+const popup = ref(null)
+const userLink = ref(null)
 
-const user = ref(JSON.parse(localStorage.getItem('userInfo') || 'null') || {});
+const user = ref(JSON.parse(localStorage.getItem('userInfo') || 'null') || {})
 
 function togglePopup() {
-  isPopupOpen.value = !isPopupOpen.value;
+  isPopupOpen.value = !isPopupOpen.value
 }
 
 function handleClickOutside(event) {
@@ -51,32 +51,32 @@ function handleClickOutside(event) {
     userLink.value &&
     !userLink.value.contains(event.target)
   ) {
-    isPopupOpen.value = false;
+    isPopupOpen.value = false
   }
 }
 
 function logout() {
-  isPopupOpen.value = false;
-  emit('open-exit');
+  isPopupOpen.value = false
+  emit('open-exit')
 }
 
 /* ---------- тёмная тема ---------- */
 
-const isDarkTheme = ref(localStorage.getItem('theme') === 'dark');
+const isDarkTheme = ref(localStorage.getItem('theme') === 'dark')
 
-document.documentElement.dataset.theme = isDarkTheme.value ? 'dark' : 'light';
+document.documentElement.dataset.theme = isDarkTheme.value ? 'dark' : 'light'
 
 const themeModel = computed({
   get: () => isDarkTheme.value,
   set: (value) => {
-    isDarkTheme.value = value;
-    localStorage.setItem('theme', value ? 'dark' : 'light');
-    document.documentElement.dataset.theme = value ? 'dark' : 'light';
+    isDarkTheme.value = value
+    localStorage.setItem('theme', value ? 'dark' : 'light')
+    document.documentElement.dataset.theme = value ? 'dark' : 'light'
   },
-});
+})
 
-onMounted(() => document.addEventListener('click', handleClickOutside));
-onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside));
+onMounted(() => document.addEventListener('click', handleClickOutside))
+onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 </script>
 
 <style scoped>

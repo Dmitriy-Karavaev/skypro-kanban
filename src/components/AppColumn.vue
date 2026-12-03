@@ -13,16 +13,16 @@
 </template>
 
 <script setup>
-import TaskItem from '@/components/TaskItem.vue';
-import SkeletonCard from '@/components/SkeletonCard.vue';
+import TaskItem from '@/components/TaskItem.vue'
+import SkeletonCard from '@/components/SkeletonCard.vue'
 
 defineProps({
   title: { type: String, required: true },
   cards: { type: Array, required: true },
   loading: { type: Boolean, default: false },
-});
+})
 
-const skeletonCount = Math.floor(Math.random() * 4) + 1;
+const skeletonCount = Math.floor(Math.random() * 4) + 1
 </script>
 
 <style scoped>

@@ -15,14 +15,14 @@
 </template>
 
 <script setup>
-const emit = defineEmits(['close', 'confirm']);
+const emit = defineEmits(['close', 'confirm'])
 
 function confirmExit() {
-  emit('confirm');
+  emit('confirm')
 }
 
 function cancelExit() {
-  emit('close');
+  emit('close')
 }
 </script>
 
@@ -39,12 +39,12 @@ function cancelExit() {
 }
 
 .modal-exit {
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   width: 370px;
   height: 180px;
   padding: 50px 60px;
   border-radius: 10px;
-  border: 0.7px solid #D4DBE5;
+  border: 0.7px solid #d4dbe5;
   box-shadow: 0 4px 67px -12px rgba(0, 0, 0, 0.13);
   display: flex;
   flex-direction: column;
@@ -69,19 +69,19 @@ function cancelExit() {
   padding: 0 20px;
   border: none;
   border-radius: 4px;
-  background-color: var(--color-primary, #565EEF);
-  color: var(--color-white, #FFFFFF);
+  background-color: var(--color-primary, #565eef);
+  color: var(--color-white, #ffffff);
   font-size: 14px;
 }
 
 .modal-exit__btn--cancel {
-  background-color: #FFFFFF;
-  border: 0.7px solid var(--color-primary, #565EEF);
-  color: var(--color-primary, #565EEF);
+  background-color: #ffffff;
+  border: 0.7px solid var(--color-primary, #565eef);
+  color: var(--color-primary, #565eef);
 }
 
 .modal-exit__btn--cancel:hover {
-  background-color: var(--color-primary, #565EEF);
-  color: var(--color-white, #FFFFFF);
+  background-color: var(--color-primary, #565eef);
+  color: var(--color-white, #ffffff);
 }
 </style>

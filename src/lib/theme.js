@@ -1,19 +1,19 @@
 // Палитра темы проекта
 export const theme = {
   // фон и поверхности
-  'color-bg': '#F1F1F1',            // фон страницы
-  'color-bg-header': '#F9FAFB',     // фон шапки
-  'color-bg-column': '#F0F0F0',     // фон колонок
-  'color-bg-card': '#FFFFFF',       // карточки и модалки
+  'color-bg': '#F1F1F1', // фон страницы
+  'color-bg-header': '#F9FAFB', // фон шапки
+  'color-bg-column': '#F0F0F0', // фон колонок
+  'color-bg-card': '#FFFFFF', // карточки и модалки
 
   // текст
   'color-text': '#151515',
   'color-text-muted': '#94A6BE',
 
   // акценты и действия
-  'color-primary': '#565EEF',       // фиолетовые кнопки
+  'color-primary': '#565EEF', // фиолетовые кнопки
   'color-primary-hover': '#33399B',
-  'color-danger': '#EA4949',        // удаление / выход
+  'color-danger': '#EA4949', // удаление / выход
 
   // вспомогательные
   'color-white': '#FFFFFF',
@@ -32,7 +32,7 @@ export const theme = {
   'topic-green-text': '#3FBB73',
   'topic-purple-bg': '#F2DEFF',
   'topic-purple-text': '#9A48F1',
-};
+}
 
 // Цвета плашек тем — пара «фон + текст» для подстановки через :style
 export const topicColors = {
@@ -40,12 +40,12 @@ export const topicColors = {
     backgroundColor: 'var(--topic-orange-bg)',
     color: 'var(--topic-orange-text)',
   },
-  'Research': {
+  Research: {
     backgroundColor: 'var(--topic-green-bg)',
     color: 'var(--topic-green-text)',
   },
-  'Copywriting': {
+  Copywriting: {
     backgroundColor: 'var(--topic-purple-bg)',
     color: 'var(--topic-purple-text)',
   },
-};
+}

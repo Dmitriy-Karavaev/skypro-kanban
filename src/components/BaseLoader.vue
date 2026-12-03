@@ -9,7 +9,7 @@
 defineProps({
   width: { type: Number, default: 48 },
   height: { type: Number, default: 48 },
-});
+})
 </script>
 
 <style scoped>
@@ -44,7 +44,6 @@ defineProps({
 }
 
 @keyframes loader-pulse {
-
   0%,
   100% {
     opacity: 1;
