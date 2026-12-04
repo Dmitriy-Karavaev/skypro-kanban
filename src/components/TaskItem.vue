@@ -18,9 +18,17 @@
             <g clip-path="url(#clip0)">
               <path
                 d="M10.5625 2.03125H2.4375C1.7644 2.03125 1.21875 2.5769 1.21875 3.25V10.5625C1.21875 11.2356 1.7644 11.7812 2.4375 11.7812H10.5625C11.2356 11.7812 11.7812 11.2356 11.7812 10.5625V3.25C11.7812 2.5769 11.2356 2.03125 10.5625 2.03125Z"
-                stroke="#94A6BE" stroke-width="0.8" stroke-linejoin="round" />
-              <path d="M11.7812 4.0625H1.21875M3.25 1.21875V2.03125V1.21875ZM9.75 1.21875V2.03125V1.21875Z"
-                stroke="#94A6BE" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+                stroke="#94A6BE"
+                stroke-width="0.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M11.7812 4.0625H1.21875M3.25 1.21875V2.03125V1.21875ZM9.75 1.21875V2.03125V1.21875Z"
+                stroke="#94A6BE"
+                stroke-width="0.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </g>
             <defs>
               <clipPath id="clip0">
@@ -36,25 +44,25 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 
 const props = defineProps({
   card: { type: Object, required: true },
-});
+})
 
 const topicClass = computed(() => {
   switch (props.card.topic) {
     case 'Web Design':
-      return '_orange';
+      return '_orange'
     case 'Research':
-      return '_green';
+      return '_green'
     case 'Copywriting':
-      return '_purple';
+      return '_purple'
     default:
-      return '';
+      return ''
   }
-});
+})
 </script>
 
 <style scoped>
@@ -173,17 +181,17 @@ const topicClass = computed(() => {
 }
 
 ._orange {
-  background: #FFE4C2;
-  color: #FF6D00;
+  background: #ffe4c2;
+  color: #ff6d00;
 }
 
 ._green {
-  background: #B4FDD1;
-  color: #06B16E;
+  background: #b4fdd1;
+  color: #06b16e;
 }
 
 ._purple {
-  background: #E9D4FF;
-  color: #9A48F1;
+  background: #e9d4ff;
+  color: #9a48f1;
 }
 </style>

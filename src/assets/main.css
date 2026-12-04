@@ -34,14 +34,14 @@ body {
 }
 
 ._hover01:hover:not(:disabled) {
-  background-color: #33399B;
+  background-color: #33399b;
   /* болванка — сверить точный цвет с Figma */
   transition: background-color 0.3s;
 }
 
 .skeleton-pill,
 .skeleton-line {
-  background: linear-gradient(90deg, #E7EEF6 0%, #F0F4F9 40%, #E7EEF6 80%);
+  background: linear-gradient(90deg, #e7eef6 0%, #f0f4f9 40%, #e7eef6 80%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite linear;
 }

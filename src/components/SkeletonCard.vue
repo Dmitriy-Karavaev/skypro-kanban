@@ -16,7 +16,8 @@
   background: var(--color-bg-card);
   border-radius: 10px;
   padding: 15px 20px;
-  box-shadow: 0 4px 6px -2px rgba(16, 24, 40, 0.03),
+  box-shadow:
+    0 4px 6px -2px rgba(16, 24, 40, 0.03),
     0 12px 16px -4px rgba(16, 24, 40, 0.08);
 }
 
@@ -35,7 +36,7 @@
 
 .skeleton-pill,
 .skeleton-line {
-  background: linear-gradient(90deg, #E7EEF6 0%, #F0F4F9 40%, #E7EEF6 80%);
+  background: linear-gradient(90deg, #e7eef6 0%, #f0f4f9 40%, #e7eef6 80%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite linear;
 }

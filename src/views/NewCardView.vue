@@ -5,122 +5,123 @@
         <div class="pop-new-card__header">
           <h3 class="pop-new-card__ttl">Создание задачи</h3>
 
-          <button class="pop-new-card__close" aria-label="Закрыть" @click="close">
-            ✕
-          </button>
+          <button class="pop-new-card__close" aria-label="Закрыть" @click="close">✕</button>
         </div>
 
-        <div class="pop-new-card__wrap">
-          <form class="pop-new-card__form form-new" @submit.prevent="onCreate">
-            <div class="form-new__block">
-              <label for="formTitle" class="subttl">Название задачи</label>
-              <input id="formTitle" name="title" v-model.trim="title" class="form-new__input" type="text"
-                placeholder="Введите название задачи..." @input="clearError" />
-              <p v-if="error" class="form-error">{{ error }}</p>
+        <form class="form-new" @submit.prevent="onCreate">
+          <div class="pop-new-card__wrap">
+            <div class="pop-new-card__form">
+              <div class="form-new__block">
+                <label for="formTitle" class="subttl">Название задачи</label>
+                <input id="formTitle" name="title" v-model.trim="title" class="form-new__input" type="text"
+                  placeholder="Введите название задачи..." @input="clearError" />
+                <p v-if="error" class="form-error">{{ error }}</p>
+              </div>
+              <div class="form-new__block">
+                <label for="textArea" class="subttl">Описание задачи</label>
+                <textarea id="textArea" name="description" v-model.trim="description" class="form-new__area"
+                  placeholder="Введите описание задачи..."></textarea>
+              </div>
             </div>
-            <div class="form-new__block">
-              <label for="textArea" class="subttl">Описание задачи</label>
-              <textarea id="textArea" name="description" v-model.trim="description" class="form-new__area"
-                placeholder="Введите описание задачи..."></textarea>
-            </div>
-          </form>
 
-          <div class="pop-new-card__calendar calendar">
-            <p class="calendar__ttl subttl">Даты</p>
-            <div class="calendar__block">
-              <label for="dateInput" class="subttl">Срок исполнения</label>
-              <input id="dateInput" name="deadline" v-model="deadline" class="form-new__input" type="date"
-                @input="clearDateError" />
-              <p v-if="dateError" class="form-error">{{ dateError }}</p>
+            <div class="pop-new-card__calendar calendar">
+              <p class="calendar__ttl subttl">Даты</p>
+              <div class="calendar__block">
+                <label for="dateInput" class="subttl">Срок исполнения</label>
+                <input id="dateInput" name="deadline" v-model="deadline" class="form-new__input" type="date"
+                  @input="clearDateError" />
+                <p v-if="dateError" class="form-error">{{ dateError }}</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="pop-new-card__categories categories">
-          <p class="categories__p subttl">Категория</p>
-          <div class="categories__themes">
-            <div v-for="topic in topics" :key="topic.name" class="categories__theme" :class="[
-              topic.className,
-              { '_active-category': topic.name === selectedTopic },
-            ]" @click="selectedTopic = topic.name">
-              <p :class="topic.className">{{ topic.name }}</p>
+          <div class="pop-new-card__categories categories">
+            <p class="categories__p subttl">Категория</p>
+            <div class="categories__themes">
+              <div v-for="topic in topics" :key="topic.name" class="categories__theme"
+                :class="[topic.className, { '_active-category': topic.name === selectedTopic }]"
+                @click="selectedTopic = topic.name">
+                <p :class="topic.className">{{ topic.name }}</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="form-new__footer">
-          <button class="form-new__create _btn-bg" type="submit" :disabled="isSubmitting" @click="onCreate">
-            {{ isSubmitting ? 'Отправляем...' : 'Создать задачу' }}
-          </button>
           <p v-if="serverError" class="form-error">{{ serverError }}</p>
-        </div>
+
+          <div class="form-new__footer">
+            <button class="form-new__create _btn-bg" type="submit" :disabled="isSubmitting">
+              {{ isSubmitting ? 'Отправляем...' : 'Создать задачу' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { inject, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { addCard } from '@/lib/store';
+import { inject, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { addCard } from '@/lib/store'
 
-const router = useRouter();
+const router = useRouter()
 
-const { tasks } = inject('tasksData');
+const { tasks } = inject('tasksData')
 
 const topics = [
   { name: 'Web Design', className: '_orange' },
   { name: 'Research', className: '_green' },
   { name: 'Copywriting', className: '_purple' },
-];
+]
 
-const title = ref('');
-const description = ref('');
-const deadline = ref('');
-const selectedTopic = ref('Web Design');
-const error = ref('');
-const dateError = ref('');
-const serverError = ref('');
-const isSubmitting = ref(false);
+const title = ref('')
+const description = ref('')
+const deadline = ref('')
+const selectedTopic = ref('Web Design')
+const error = ref('')
+const dateError = ref('')
+const serverError = ref('')
+const isSubmitting = ref(false)
 
 function clearError() {
-  if (error.value) error.value = '';
+  if (error.value) error.value = ''
 }
 
 function clearDateError() {
-  if (dateError.value) dateError.value = '';
+  if (dateError.value) dateError.value = ''
 }
 
 function close() {
-  router.push('/');
+  router.push('/')
 }
 
 async function onCreate() {
-  if (isSubmitting.value) return;
+  if (isSubmitting.value) return
 
-  error.value = '';
-  dateError.value = '';
-  serverError.value = '';
+  error.value = ''
+  dateError.value = ''
+  serverError.value = ''
 
-  if (!title.value) error.value = 'Введите название задачи';
-  if (!deadline.value) dateError.value = 'Выберите срок исполнения';
+  if (!title.value.trim()) error.value = 'Введите название задачи'
+  if (!deadline.value) dateError.value = 'Выберите срок исполнения'
 
-  if (error.value || dateError.value) return;
+  if (error.value || dateError.value) return
 
-  isSubmitting.value = true;
+  isSubmitting.value = true
   try {
     const newTasks = await addCard({
-      title: title.value,
+      title: title.value.trim(),
       description: description.value,
       topic: selectedTopic.value,
       date: deadline.value,
-    });
-    if (newTasks) tasks.value = newTasks;
-    router.push('/');
+    })
+    if (newTasks) tasks.value = newTasks
+    router.push('/')
   } catch (e) {
-    serverError.value = e.message;
+    console.error('Ошибка создания задачи:', e)
+    serverError.value = 'Не удалось создать задачу. Проверьте подключение к интернету и попробуйте ещё раз'
   } finally {
-    isSubmitting.value = false;
+    isSubmitting.value = false
   }
 }
 </script>
@@ -229,7 +230,7 @@ async function onCreate() {
 }
 
 .form-error {
-  color: #FF6D00;
+  color: #ff6d00;
   font-size: 13px;
   margin: 5px 0 0;
 }
@@ -238,12 +239,12 @@ async function onCreate() {
   width: 370px;
 }
 
-.form-new__input[type="date"] {
+.form-new__input[type='date'] {
   color: var(--color-text);
   font-family: inherit;
 }
 
-.form-new__input[type="date"]::-webkit-calendar-picker-indicator {
+.form-new__input[type='date']::-webkit-calendar-picker-indicator {
   opacity: 0.5;
   cursor: pointer;
 }
@@ -330,22 +331,22 @@ async function onCreate() {
   font-weight: 500;
   line-height: 10px;
   text-align: center;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 ._orange {
-  background: #FFE4C2;
-  color: #FF6D00;
+  background: #ffe4c2;
+  color: #ff6d00;
 }
 
 ._green {
-  background: #B4FDD1;
-  color: #06B16E;
+  background: #b4fdd1;
+  color: #06b16e;
 }
 
 ._purple {
-  background: #E9D4FF;
-  color: #9A48F1;
+  background: #e9d4ff;
+  color: #9a48f1;
 }
 
 @media screen and (max-width: 800px) {

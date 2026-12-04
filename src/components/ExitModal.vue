@@ -15,7 +15,7 @@
 </template>
 
 <script setup>
-defineEmits(['close', 'confirm']);
+defineEmits(['close', 'confirm'])
 </script>
 
 <style scoped>
@@ -32,9 +32,9 @@ defineEmits(['close', 'confirm']);
 .modal {
   width: 370px;
   padding: 50px 60px;
-  border: 0.7px solid #D4DBE5;
+  border: 0.7px solid #d4dbe5;
   border-radius: 10px;
-  background: #FFFFFF;
+  background: #ffffff;
   box-shadow: 0px 4px 67px -12px rgba(0, 0, 0, 0.13);
   display: flex;
   flex-direction: column;

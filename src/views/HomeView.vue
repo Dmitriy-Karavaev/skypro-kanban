@@ -23,59 +23,60 @@
 </template>
 
 <script setup>
-import { computed, inject, onMounted, provide, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import AppColumn from '@/components/AppColumn.vue';
-import BaseHeader from '@/components/BaseHeader.vue';
-import ExitModal from '@/components/ExitModal.vue';
-import { columnTitles } from '@/lib/data';
-import { fetchTasks } from '@/lib/store';
+import { computed, inject, onMounted, provide, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import AppColumn from '@/components/AppColumn.vue'
+import BaseHeader from '@/components/BaseHeader.vue'
+import ExitModal from '@/components/ExitModal.vue'
+import { columnTitles } from '@/lib/data'
+import { fetchTasks } from '@/lib/store'
 
-const router = useRouter();
-const isExitOpen = ref(false);
+const router = useRouter()
+const isExitOpen = ref(false)
 
-const { removeUser } = inject('auth');
+const { removeUser } = inject('auth')
 
-const loading = ref(false);
-const tasks = ref([]);
-const error = ref('');
+const loading = ref(false)
+const tasks = ref([])
+const error = ref('')
 
-provide('tasksData', { tasks, loading, error });
+provide('tasksData', { tasks, loading, error })
 
 const columns = computed(() =>
   columnTitles.map((title) => ({
     title,
     cards: tasks.value.filter((card) => card.status === title),
-  }))
-);
+  })),
+)
 
 async function loadTasks() {
+  error.value = ''
   try {
-    loading.value = true;
+    loading.value = true
     const [data] = await Promise.all([
       fetchTasks(),
       new Promise((resolve) => setTimeout(resolve, 400)),
-    ]);
-    if (data) tasks.value = data;
+    ])
+    tasks.value = data ?? []
   } catch (err) {
-    error.value = err;
+    console.error('Ошибка загрузки задач:', err)
+    error.value = 'Не удалось загрузить задачи. Проверьте подключение к интернету и попробуйте ещё раз'
   } finally {
-    loading.value = false;
+    loading.value = false
   }
 }
 
-onMounted(loadTasks);
+onMounted(loadTasks)
 
 function onExitConfirm() {
-  removeUser();
-  isExitOpen.value = false;
-  router.push('/login');
+  removeUser()
+  isExitOpen.value = false
+  router.push('/login')
 }
 
 function onOpenExit() {
-  isExitOpen.value = true;
+  isExitOpen.value = true
 }
-
 </script>
 
 <style scoped>
@@ -105,7 +106,7 @@ function onOpenExit() {
 }
 
 .main__error {
-  color: #FF6D00;
+  color: #ff6d00;
   font-size: 16px;
   display: flex;
   align-items: center;

@@ -6,11 +6,14 @@
         <div class="modal__fields">
           <input id="regName" v-model.trim="name" class="modal__input" :class="{ 'modal__input--error': nameError }"
             type="text" name="name" autocomplete="name" placeholder="Имя" @input="validate" />
+          <p v-if="nameError" class="modal__error">{{ nameError }}</p>
           <input id="regEmail" v-model.trim="email" class="modal__input" :class="{ 'modal__input--error': emailError }"
             type="email" name="email" autocomplete="email" placeholder="Эл. почта" @input="validate" />
+          <p v-if="emailError" class="modal__error">{{ emailError }}</p>
           <input id="regPassword" v-model="password" class="modal__input"
             :class="{ 'modal__input--error': passwordError }" type="password" name="password"
             autocomplete="new-password" placeholder="Пароль" @input="validate" />
+          <p v-if="passwordError" class="modal__error">{{ passwordError }}</p>
         </div>
         <p v-if="formError" class="modal__error">{{ formError }}</p>
         <button class="modal__btn-enter _hover01" type="submit" :disabled="isSubmitting || isFormInvalid">
@@ -26,53 +29,58 @@
 </template>
 
 <script setup>
-import { computed, inject, ref } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
-import { authApi } from '../services/auth';
+import { computed, inject, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { authApi } from '../services/auth'
 
-const router = useRouter();
+const router = useRouter()
 
-const { setUser } = inject('auth');
+const { setUser } = inject('auth')
 
-const name = ref('');
-const email = ref('');
-const password = ref('');
-const nameError = ref('');
-const emailError = ref('');
-const passwordError = ref('');
-const formError = ref('');
-const isSubmitting = ref(false);
+const name = ref('')
+const email = ref('')
+const password = ref('')
+const nameError = ref('')
+const emailError = ref('')
+const passwordError = ref('')
+const formError = ref('')
+const isSubmitting = ref(false)
 
 const isFormInvalid = computed(() =>
-  Boolean(nameError.value || emailError.value || passwordError.value));
+  Boolean(nameError.value || emailError.value || passwordError.value),
+)
 
 function validate() {
-  nameError.value = !name.value ? 'Введите имя' : '';
-  emailError.value = !email.value || !/^\S+@\S+\.\S+$/.test(email.value)
-    ? 'Введите верные данные'
-    : '';
-  passwordError.value = !password.value ? 'Введите пароль' : '';
+  formError.value = ''
+  nameError.value = !name.value ? 'Введите имя' : ''
+  emailError.value =
+    !email.value || !/^\S+@\S+\.\S+$/.test(email.value) ? 'Введите верные данные' : ''
+  passwordError.value = !password.value ? 'Введите пароль' : ''
 }
 
 async function onSubmit() {
-  if (isFormInvalid.value) return;
+  validate()
+  if (isFormInvalid.value) return
 
-  isSubmitting.value = true;
+  isSubmitting.value = true
   try {
     const data = await authApi.register({
       login: email.value,
       name: name.value,
       password: password.value,
-    });
+    })
 
     if (data?.user) {
-      setUser(data.user);
-      router.push('/');
+      setUser(data.user)
+      router.push('/')
+    } else {
+      formError.value = 'Не удалось зарегистрироваться. Попробуйте ещё раз'
     }
   } catch (e) {
-    formError.value = e.message || 'Не удалось зарегистрироваться. Попробуйте ещё раз';
+    console.error('Ошибка регистрации:', e)
+    formError.value = e.message || 'Не удалось зарегистрироваться. Попробуйте ещё раз'
   } finally {
-    isSubmitting.value = false;
+    isSubmitting.value = false
   }
 }
 </script>
@@ -88,8 +96,8 @@ async function onSubmit() {
 
 .modal__block {
   width: 368px;
-  background-color: #FFFFFF;
-  border: 0.7px solid #D4DBE5;
+  background-color: #ffffff;
+  border: 0.7px solid #d4dbe5;
   border-radius: 10px;
   padding: 50px 60px;
   box-shadow: 0 4px 67px -12px rgba(0, 0, 0, 0.13);
@@ -121,6 +129,7 @@ async function onSubmit() {
   background: transparent;
   border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
+  outline: none;
   font-size: 14px;
   font-family: inherit;
   outline: none;
@@ -128,19 +137,19 @@ async function onSubmit() {
 }
 
 .modal__input::placeholder {
-  color: #94A6BE;
+  color: #94a6be;
 }
 
 .modal__input:focus {
-  border-color: var(--color-primary, #565EEF);
+  border-color: var(--color-primary, #565eef);
 }
 
 .modal__input--error {
-  border-color: #FF6596;
+  border-color: #ff6596;
 }
 
 .modal__error {
-  color: #FF6596;
+  color: #ff6596;
   font-size: 12px;
   text-align: center;
 }
@@ -148,26 +157,26 @@ async function onSubmit() {
 .modal__btn-enter {
   width: 100%;
   height: 30px;
-  background: var(--color-primary, #565EEF);
+  background: var(--color-primary, #565eef);
   border: none;
   border-radius: 4px;
-  color: var(--color-white, #FFFFFF);
+  color: var(--color-white, #ffffff);
   font-size: 14px;
 }
 
 .modal__btn-enter:disabled {
-  background-color: #94A6BE;
+  background-color: #94a6be;
   cursor: not-allowed;
 }
 
 .modal__reg-hint {
   font-size: 12px;
-  color: #94A6BE;
+  color: #94a6be;
   text-align: center;
 }
 
 .modal__reg-link {
-  color: var(--color-primary, #565EEF);
+  color: var(--color-primary, #565eef);
   text-decoration: underline;
 }
 </style>

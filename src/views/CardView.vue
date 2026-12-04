@@ -53,6 +53,9 @@
         </div>
       </div>
 
+
+      <p v-if="serverError" class="form-error">{{ serverError }}</p>
+
       <!-- Футер -->
       <div class="pop-browse__footer">
         <div class="pop-browse__footer-group">
@@ -75,11 +78,8 @@
               Удалить задачу
             </button>
           </template>
-          <p v-if="serverError" class="form-error">{{ serverError }}</p>
         </div>
-        <button class="_btn-bg" type="button" @click="close">
-          Закрыть
-        </button>
+        <button class="_btn-bg" type="button" @click="close">Закрыть</button>
       </div>
     </div>
 
@@ -88,125 +88,123 @@
 </template>
 
 <script setup>
-import { computed, inject, reactive, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { columnTitles } from '@/lib/data';
-import { updateCard, removeCard as removeCardApi } from '@/lib/store';
+import { computed, inject, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { columnTitles } from '@/lib/data'
+import { updateCard, removeCard as removeCardApi } from '@/lib/store'
 
-const route = useRoute();
-const router = useRouter();
+const route = useRoute()
+const router = useRouter()
 
-const { tasks } = inject('tasksData');
+const { tasks } = inject('tasksData')
 
-const statuses = [...columnTitles];
+const statuses = [...columnTitles]
 
-const card = computed(() =>
-  tasks.value.find((item) => String(item.id) === route.params.id)
-);
+const card = computed(() => tasks.value.find((item) => String(item.id) === route.params.id))
 
-const editing = ref(false);
-const formError = ref('');
-const serverError = ref('');
-const isSaving = ref(false);
+const editing = ref(false)
+const formError = ref('')
+const serverError = ref('')
+const isSaving = ref(false)
 const form = reactive({
   title: '',
   description: '',
   topic: '',
   date: '',
   status: '',
-});
+})
 
 function topicClassOf(topic) {
   switch (topic) {
     case 'Web Design':
-      return '_orange';
+      return '_orange'
     case 'Research':
-      return '_green';
+      return '_green'
     case 'Copywriting':
-      return '_purple';
+      return '_purple'
     default:
-      return '';
+      return ''
   }
 }
 
-const description = computed(
-  () => card.value?.description ?? 'Описание пока не заполнено'
-);
+const description = computed(() => card.value?.description ?? 'Описание пока не заполнено')
 
 function toIsoDate(dmy) {
-  if (!dmy) return '';
-  const parts = dmy.split('.');
-  if (parts.length !== 3) return '';
-  const [d, m, y] = parts;
-  const year = y.length === 2 ? `20${y}` : y;
-  return `${year}-${m}-${d}`;
+  if (!dmy) return ''
+  const parts = dmy.split('.')
+  if (parts.length !== 3) return ''
+  const [d, m, y] = parts
+  const year = y.length === 2 ? `20${y}` : y
+  return `${year}-${m}-${d}`
 }
 
 function close() {
-  router.push('/');
+  router.push('/')
 }
 
 function startEdit() {
-  form.title = card.value.title;
-  form.description = card.value.description || '';
-  form.topic = card.value.topic;
-  form.date = toIsoDate(card.value.date);
-  form.status = card.value.status;
-  formError.value = '';
-  serverError.value = '';
-  editing.value = true;
+  form.title = card.value.title
+  form.description = card.value.description || ''
+  form.topic = card.value.topic
+  form.date = toIsoDate(card.value.date)
+  form.status = card.value.status
+  formError.value = ''
+  serverError.value = ''
+  editing.value = true
 }
 
 function cancelEdit() {
-  editing.value = false;
-  formError.value = '';
-  serverError.value = '';
+  editing.value = false
+  formError.value = ''
+  serverError.value = ''
 }
 
 function selectStatus(item) {
-  form.status = item;
+  form.status = item
 }
 
 async function saveEdit() {
-  if (!form.title) {
-    formError.value = 'Введите название задачи';
-    return;
+  if (!form.title.trim()) {
+    formError.value = 'Введите название задачи'
+    return
   }
   if (!form.date) {
-    formError.value = 'Выберите срок исполнения';
-    return;
+    formError.value = 'Выберите срок исполнения'
+    return
   }
 
-  isSaving.value = true;
-  serverError.value = '';
+  isSaving.value = true
+  serverError.value = ''
   try {
     const newTasks = await updateCard(card.value.id, {
-      title: form.title,
+      title: form.title.trim(),
       description: form.description,
       topic: form.topic,
       status: form.status,
       date: form.date,
-    });
-    if (newTasks) tasks.value = newTasks;
-    editing.value = false;
+    })
+    if (newTasks) tasks.value = newTasks
+    editing.value = false
   } catch (e) {
-    serverError.value = e.message;
+    console.error('Ошибка сохранения задачи:', e)
+    serverError.value = 'Не удалось сохранить изменения. Проверьте подключение к интернету и попробуйте ещё раз'
   } finally {
-    isSaving.value = false;
+    isSaving.value = false
   }
 }
 
 async function removeCard() {
-  isSaving.value = true;
-  serverError.value = '';
+  isSaving.value = true
+  serverError.value = ''
   try {
-    const newTasks = await removeCardApi(card.value.id);
-    if (newTasks) tasks.value = newTasks;
-    router.push('/');
+    const newTasks = await removeCardApi(card.value.id)
+    if (newTasks) tasks.value = newTasks
+    router.push('/')
   } catch (e) {
-    serverError.value = e.message;
+    console.error('Ошибка удаления задачи:', e)
+    serverError.value = 'Не удалось удалить задачу. Проверьте подключение к интернету и попробуйте ещё раз'
   } finally {
-    isSaving.value = false;
+    isSaving.value = false
   }
 }
 </script>
@@ -289,7 +287,7 @@ async function removeCard() {
   line-height: 10px;
   letter-spacing: -0.14px;
   text-align: center;
-  color: #94A6BE;
+  color: #94a6be;
   white-space: nowrap;
 }
 
@@ -302,13 +300,13 @@ async function removeCard() {
 }
 
 .status__theme-btn._active {
-  background: #94A6BE;
-  border-color: #94A6BE;
+  background: #94a6be;
+  border-color: #94a6be;
   color: var(--color-white);
 }
 
 .status__theme-btn._active p {
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .status__date-input {
@@ -362,7 +360,7 @@ textarea.form-browse__area {
 }
 
 .form-error {
-  color: #FF6D00;
+  color: #ff6d00;
   font-size: 13px;
   margin: 5px 0 0;
 }
@@ -455,18 +453,18 @@ textarea.form-browse__area {
 }
 
 ._orange {
-  background: #FFE4C2;
-  color: #FF6D00;
+  background: #ffe4c2;
+  color: #ff6d00;
 }
 
 ._green {
-  background: #B4FDD1;
-  color: #06B16E;
+  background: #b4fdd1;
+  color: #06b16e;
 }
 
 ._purple {
-  background: #E9D4FF;
-  color: #9A48F1;
+  background: #e9d4ff;
+  color: #9a48f1;
 }
 
 @media screen and (max-width: 800px) {
