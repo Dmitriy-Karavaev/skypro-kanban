@@ -50,13 +50,14 @@ const columns = computed(() =>
 )
 
 async function loadTasks() {
+  error.value = ''
   try {
     loading.value = true
     const [data] = await Promise.all([
       fetchTasks(),
       new Promise((resolve) => setTimeout(resolve, 400)),
     ])
-    if (data) tasks.value = data
+    tasks.value = data ?? []
   } catch (err) {
     console.error('Ошибка загрузки задач:', err)
     error.value = 'Не удалось загрузить задачи. Проверьте подключение к интернету и попробуйте ещё раз'

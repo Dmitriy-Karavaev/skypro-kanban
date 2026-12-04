@@ -58,6 +58,9 @@ router.beforeEach((to) => {
   if (to.meta.requiresAuth && !token) {
     return { name: 'login' }
   }
+  if (token && (to.name === 'login' || to.name === 'register')) {
+    return { name: 'home' }
+  }
 })
 
 export default router

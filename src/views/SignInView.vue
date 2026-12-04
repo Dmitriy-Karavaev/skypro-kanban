@@ -91,7 +91,7 @@ async function onSubmit() {
 
 .modal__block {
   width: 368px;
-  background-color: #ffffff;
+  background-color: var(--color-bg-card, #ffffff);
   border: 0.7px solid #d4dbe5;
   border-radius: 10px;
   padding: 50px 60px;
@@ -124,6 +124,7 @@ async function onSubmit() {
   padding: 8px 10px;
   border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
+  outline: none;
   background: transparent;
   outline: none;
   color: var(--color-text, #000);

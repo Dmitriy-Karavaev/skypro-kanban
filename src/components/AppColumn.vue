@@ -7,7 +7,10 @@
       <template v-if="loading">
         <SkeletonCard v-for="n in skeletonCount" :key="n" />
       </template>
-      <TaskItem v-else v-for="card in cards" :key="card.id" :card="card" />
+      <template v-else>
+        <TaskItem v-for="card in cards" :key="card.id" :card="card" />
+        <p v-if="cards.length === 0" class="cards__empty">Нет задач</p>
+      </template>
     </div>
   </div>
 </template>
@@ -41,6 +44,15 @@ const skeletonCount = Math.floor(Math.random() * 4) + 1
   line-height: 100%;
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+.cards__empty {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 100%;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: 0 10px;
 }
 
 .cards {

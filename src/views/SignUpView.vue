@@ -4,49 +4,19 @@
       <form class="modal__form-signup" novalidate @submit.prevent="onSubmit">
         <h2 class="modal__title">Регистрация</h2>
         <div class="modal__fields">
-          <input
-            id="regName"
-            v-model.trim="name"
-            class="modal__input"
-            :class="{ 'modal__input--error': nameError }"
-            type="text"
-            name="name"
-            autocomplete="name"
-            placeholder="Имя"
-            @input="validate"
-          />
+          <input id="regName" v-model.trim="name" class="modal__input" :class="{ 'modal__input--error': nameError }"
+            type="text" name="name" autocomplete="name" placeholder="Имя" @input="validate" />
           <p v-if="nameError" class="modal__error">{{ nameError }}</p>
-          <input
-            id="regEmail"
-            v-model.trim="email"
-            class="modal__input"
-            :class="{ 'modal__input--error': emailError }"
-            type="email"
-            name="email"
-            autocomplete="email"
-            placeholder="Эл. почта"
-            @input="validate"
-          />
+          <input id="regEmail" v-model.trim="email" class="modal__input" :class="{ 'modal__input--error': emailError }"
+            type="email" name="email" autocomplete="email" placeholder="Эл. почта" @input="validate" />
           <p v-if="emailError" class="modal__error">{{ emailError }}</p>
-          <input
-            id="regPassword"
-            v-model="password"
-            class="modal__input"
-            :class="{ 'modal__input--error': passwordError }"
-            type="password"
-            name="password"
-            autocomplete="new-password"
-            placeholder="Пароль"
-            @input="validate"
-          />
+          <input id="regPassword" v-model="password" class="modal__input"
+            :class="{ 'modal__input--error': passwordError }" type="password" name="password"
+            autocomplete="new-password" placeholder="Пароль" @input="validate" />
           <p v-if="passwordError" class="modal__error">{{ passwordError }}</p>
         </div>
         <p v-if="formError" class="modal__error">{{ formError }}</p>
-        <button
-          class="modal__btn-enter _hover01"
-          type="submit"
-          :disabled="isSubmitting || isFormInvalid"
-        >
+        <button class="modal__btn-enter _hover01" type="submit" :disabled="isSubmitting || isFormInvalid">
           {{ isSubmitting ? 'Регистрируем...' : 'Зарегистрироваться' }}
         </button>
         <p class="modal__reg-hint">
@@ -159,6 +129,7 @@ async function onSubmit() {
   background: transparent;
   border: 0.7px solid rgba(148, 166, 190, 0.4);
   border-radius: 8px;
+  outline: none;
   font-size: 14px;
   font-family: inherit;
   outline: none;

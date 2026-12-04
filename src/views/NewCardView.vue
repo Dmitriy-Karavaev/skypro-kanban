@@ -8,48 +8,52 @@
           <button class="pop-new-card__close" aria-label="Закрыть" @click="close">✕</button>
         </div>
 
-        <div class="pop-new-card__wrap">
-          <form class="pop-new-card__form form-new" @submit.prevent="onCreate">
-            <div class="form-new__block">
-              <label for="formTitle" class="subttl">Название задачи</label>
-              <input id="formTitle" name="title" v-model.trim="title" class="form-new__input" type="text"
-                placeholder="Введите название задачи..." @input="clearError" />
-              <p v-if="error" class="form-error">{{ error }}</p>
+        <form class="form-new" @submit.prevent="onCreate">
+          <div class="pop-new-card__wrap">
+            <div class="pop-new-card__form">
+              <div class="form-new__block">
+                <label for="formTitle" class="subttl">Название задачи</label>
+                <input id="formTitle" name="title" v-model.trim="title" class="form-new__input" type="text"
+                  placeholder="Введите название задачи..." @input="clearError" />
+                <p v-if="error" class="form-error">{{ error }}</p>
+              </div>
+              <div class="form-new__block">
+                <label for="textArea" class="subttl">Описание задачи</label>
+                <textarea id="textArea" name="description" v-model.trim="description" class="form-new__area"
+                  placeholder="Введите описание задачи..."></textarea>
+              </div>
             </div>
-            <div class="form-new__block">
-              <label for="textArea" class="subttl">Описание задачи</label>
-              <textarea id="textArea" name="description" v-model.trim="description" class="form-new__area"
-                placeholder="Введите описание задачи..."></textarea>
-            </div>
-          </form>
 
-          <div class="pop-new-card__calendar calendar">
-            <p class="calendar__ttl subttl">Даты</p>
-            <div class="calendar__block">
-              <label for="dateInput" class="subttl">Срок исполнения</label>
-              <input id="dateInput" name="deadline" v-model="deadline" class="form-new__input" type="date"
-                @input="clearDateError" />
-              <p v-if="dateError" class="form-error">{{ dateError }}</p>
+            <div class="pop-new-card__calendar calendar">
+              <p class="calendar__ttl subttl">Даты</p>
+              <div class="calendar__block">
+                <label for="dateInput" class="subttl">Срок исполнения</label>
+                <input id="dateInput" name="deadline" v-model="deadline" class="form-new__input" type="date"
+                  @input="clearDateError" />
+                <p v-if="dateError" class="form-error">{{ dateError }}</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="pop-new-card__categories categories">
-          <p class="categories__p subttl">Категория</p>
-          <div class="categories__themes">
-            <div v-for="topic in topics" :key="topic.name" class="categories__theme"
-              :class="[topic.className, { '_active-category': topic.name === selectedTopic }]"
-              @click="selectedTopic = topic.name">
-              <p :class="topic.className">{{ topic.name }}</p>
+          <div class="pop-new-card__categories categories">
+            <p class="categories__p subttl">Категория</p>
+            <div class="categories__themes">
+              <div v-for="topic in topics" :key="topic.name" class="categories__theme"
+                :class="[topic.className, { '_active-category': topic.name === selectedTopic }]"
+                @click="selectedTopic = topic.name">
+                <p :class="topic.className">{{ topic.name }}</p>
+              </div>
             </div>
           </div>
-        </div>
-        <p v-if="serverError" class="form-error">{{ serverError }}</p>
-        <div class="form-new__footer">
-          <button class="form-new__create _btn-bg" type="submit" :disabled="isSubmitting">
-            {{ isSubmitting ? 'Отправляем...' : 'Создать задачу' }}
-          </button>
-        </div>
+
+          <p v-if="serverError" class="form-error">{{ serverError }}</p>
+
+          <div class="form-new__footer">
+            <button class="form-new__create _btn-bg" type="submit" :disabled="isSubmitting">
+              {{ isSubmitting ? 'Отправляем...' : 'Создать задачу' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
